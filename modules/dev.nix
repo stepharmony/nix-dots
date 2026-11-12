@@ -1,11 +1,46 @@
 # Development tools (both hosts). C99/C11/C23 stack, recognized by helix
 # out of the box (hx --health c): clangd LSP + lldb-dap debug adapter +
 # built-in treesitter grammar.
+#
+# Also the FPGA side for a Digilent Nexys 4 DDR (Artix-7): Vivado is
+# AMD's installer and not in nixpkgs, so `xilinx-fhs` gives it a normal
+# FHS userland; openFPGALoader programs bitstreams without Vivado.
 { flake, ... }:
 
 {
   flake.modules.nixos.dev =
     { pkgs, ... }:
+    let
+      # Run the Vivado installer and Vivado itself in here: `xilinx-fhs`,
+      # then `source ~/Xilinx/2025.1/Vivado/settings64.sh && vivado`.
+      xilinx-fhs = pkgs.buildFHSEnv {
+        name = "xilinx-fhs";
+        targetPkgs =
+          p: with p; [
+            ncurses5
+            zlib
+            libxcrypt-legacy
+            libpng12
+            gtk3
+            glib
+            libx11
+            libxext
+            libxrender
+            libxtst
+            libxi
+            libxft
+            fontconfig
+            freetype
+            stdenv.cc.cc.lib
+            gperf
+            gnumake
+            unzip
+            procps
+            lsb-release
+          ];
+        runScript = "bash";
+      };
+    in
     {
       environment.systemPackages = with pkgs; [
         helix # 25.07.1
@@ -19,7 +54,17 @@
         uv # Python projects: uv installs its own Pythons (see nix-ld below)
         opencode
         claude-code
+        xilinx-fhs
+        openfpgaloader # program the Nexys 4 DDR without launching Vivado
       ];
+
+      # Nexys 4 DDR's FT2232H JTAG (FTDI 0403:6010, Digilent 1443) for
+      # Vivado's hw_server and openFPGALoader; the vendor cable-driver
+      # installer doesn't work on NixOS.
+      services.udev.extraRules = ''
+        ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6010", MODE="0666", TAG+="uaccess"
+        ATTRS{idVendor}=="1443", MODE="0666", TAG+="uaccess"
+      '';
 
       # uv's managed Pythons (python-build-standalone, what VS Code's Python
       # extension installs through uv) are generic Linux builds; nix-ld runs
