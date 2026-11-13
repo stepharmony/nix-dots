@@ -16,6 +16,10 @@ Current contents:
   links both into `~/.clap` and `~/Bitwig Studio/Extensions`. Bump: change
   `version` + `src.hash`, set `cargoHash = lib.fakeHash;`, build once, paste
   the hash from the error. See `../pkgs/skoll/`.
+- **sunsetr** — 0.12.6 over nixpkgs' 0.12.5, which polled every 10 ms while
+  idle (~900 wakeups/s, keeping the CPU package out of deep sleep). Drop once
+  nixpkgs ships >= 0.12.6. Bump: change `version` + `src.hash`, set
+  `cargoHash = prev.lib.fakeHash;`, build `.cargoDeps`, paste the hash.
 - **helium** — not in nixpkgs: the upstream x86_64 tarball
   ([imputnet/helium-linux](https://github.com/imputnet/helium-linux)),
   repackaged like nixpkgs' google-chrome. The build verifies its OpenPGP
