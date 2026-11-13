@@ -106,6 +106,56 @@ modmap:
       KEY_COMMA: KEY_DOT
       KEY_DOT: KEY_MINUS
 
+  - name: semimak-jqc
+    # Semimak-JQC with Graphite punctuation, two vowel columns swapped
+    # (u/o, e/a). Opt-in: Alt+Shift+Esc flips to it and back to Graphite. The
+    # number row, Caps-as-Backspace and the ' ; = , / keys are Graphite's. Only
+    # the bottom-row - and . swap places, and they keep their shifted
+    # punctuation (the Graphite keymap block below serves this mode too).
+    mode: ["semimak"]
+    remap:
+      KEY_MINUS: KEY_LEFTBRACE
+      KEY_EQUAL: KEY_RIGHTBRACE
+
+      # Top row
+      KEY_Q: KEY_F
+      KEY_W: KEY_L
+      KEY_E: KEY_H
+      KEY_R: KEY_V
+      KEY_T: KEY_Z
+      KEY_Y: KEY_APOSTROPHE
+      KEY_U: KEY_W
+      KEY_I: KEY_U
+      KEY_O: KEY_O
+      KEY_P: KEY_Y
+      KEY_LEFTBRACE: KEY_SEMICOLON
+      KEY_RIGHTBRACE: KEY_EQUAL
+
+      # Home row (capslock = backspace)
+      KEY_CAPSLOCK: KEY_BACKSPACE
+      KEY_A: KEY_S
+      KEY_S: KEY_R
+      KEY_D: KEY_N
+      KEY_F: KEY_T
+      KEY_G: KEY_K
+      KEY_H: KEY_G
+      KEY_J: KEY_D
+      KEY_K: KEY_E
+      KEY_L: KEY_A
+      KEY_SEMICOLON: KEY_I
+      KEY_APOSTROPHE: KEY_COMMA
+
+      # Bottom row — / is identity
+      KEY_Z: KEY_X
+      KEY_X: KEY_J
+      KEY_C: KEY_B
+      KEY_V: KEY_M
+      KEY_B: KEY_Q
+      KEY_N: KEY_P
+      KEY_M: KEY_C
+      KEY_COMMA: KEY_MINUS
+      KEY_DOT: KEY_DOT
+
 # Graphite custom shifted punctuation (Kanata-fork style). keymap entries match
 # on the *modmapped* key, so the physical source keys never collide. Note: keys
 # emitted from keymap do NOT inherit the held Shift — the modifier must be on
@@ -114,13 +164,29 @@ modmap:
 # Excluded from QWERTY apps: there the identity restore above feeds these
 # combos natural QWERTY shifted output, which the entries would clobber.
 keymap:
+  # Semimak toggle (Alt+Shift+Esc): Graphite or QWERTY → Semimak, Semimak →
+  # Graphite. exact_match, and listed before the Alt+Esc entries below, which
+  # would otherwise also fire with Shift held.
+  - name: to-semimak
+    mode: ["default", "qwerty"]
+    exact_match: true
+    remap:
+      Alt-Shift-KEY_ESC: { set_mode: semimak }
+
+  - name: from-semimak
+    mode: ["semimak"]
+    exact_match: true
+    remap:
+      Alt-Shift-KEY_ESC: { set_mode: default }
+
   # Global layout toggle (Alt+Esc) — xremap's native set_mode, in-process,
   # no external commands. Two mode-scoped entries: only the one matching the
   # current mode is active, so the chord can never get stuck. Swallowed at
   # evdev level, so no DE window-cycle binding can collide. Works in every
-  # session and on TTYs (the daemon is system-wide).
+  # session and on TTYs (the daemon is system-wide). From Semimak it goes to
+  # QWERTY, and back to Graphite from there.
   - name: to-qwerty
-    mode: ["default"]
+    mode: ["default", "semimak"]
     remap:
       Alt-KEY_ESC: { set_mode: qwerty }
 
@@ -130,8 +196,10 @@ keymap:
       Alt-KEY_ESC: { set_mode: default }
 
   - name: graphite-shifted-punctuation
-    # Graphite punctuation sleeps in friend (qwerty) mode too.
-    mode: ["default"]
+    # Graphite punctuation sleeps in friend (qwerty) mode too. Semimak shares
+    # it: the entries match the modmapped key, so - and . keep their shifts
+    # after swapping places.
+    mode: ["default", "semimak"]
     exact_match: true
     application:
       not: *games

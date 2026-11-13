@@ -278,6 +278,11 @@ graphical session **and on TTYs**. Games-to-QWERTY stays app-gated
 independently: in QWERTY mode everything is QWERTY anyway, and the graphite
 punctuation remaps sleep with the rest.
 
+- Semimak-JQC (with Graphite punctuation, two vowel columns swapped) is a
+  third mode: `Alt+Shift+Esc` flips Graphite or QWERTY → Semimak, and
+  Semimak → Graphite. `Alt+Esc` from Semimak goes to QWERTY. Window-manager
+  binds see the layout's letters, so letter binds (Mod+T and the like) move
+  to different physical keys in this mode.
 - Reset: every boot / daemon restart re-seeds Graphite (mode state lives
   only in the daemon) — a friend's session can't outlive a reboot.
 - Chord customization: change `Alt-KEY_ESC` in **both** `to-qwerty` and
