@@ -37,7 +37,27 @@
       # and a graceful idle when nothing is supported, instead of
       # crash-looping (Restart = always, no start limit). The wlroots bridge
       # is only pulled in where sway is enabled.
+      #
+      # sway: NixOS' fake graphical-session target (for sessions that don't
+      # start graphical-session.target themselves) brings this unit up before
+      # sway has exported anything — SWAYSOCK only reaches systemd with sway's
+      # own `systemctl --user import-environment` a couple of seconds later.
+      # Picking at that moment idled the bridge for the whole session, so
+      # games never got QWERTY. Wait for the variables in the manager's
+      # environment instead (30 s at most); niri and the X11 sessions
+      # already have theirs and skip the wait.
       bridgeWrapper = pkgs.writeShellScriptBin "xremap-bridge" ''
+        if [ -z "$NIRI_SOCKET$SWAYSOCK$DISPLAY" ]; then
+          for _ in {1..60}; do
+            while IFS= read -r line; do
+              case $line in
+                NIRI_SOCKET=* | SWAYSOCK=* | WAYLAND_DISPLAY=* | DISPLAY=* | XDG_CURRENT_DESKTOP=*) export "$line" ;;
+              esac
+            done < <(${config.systemd.package}/bin/systemctl --user show-environment)
+            [ -n "$NIRI_SOCKET$SWAYSOCK$DISPLAY" ] && break
+            ${pkgs.coreutils}/bin/sleep 0.5
+          done
+        fi
         if [ "$XDG_CURRENT_DESKTOP" = "niri" ] || [ -n "$NIRI_SOCKET" ]; then
           exec ${xremapNiri}/bin/xremap --bridge
         fi
