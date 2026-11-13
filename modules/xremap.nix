@@ -5,7 +5,7 @@
 #
 #   systemd.user.services.xremap-bridge  (per graphical session)
 #     feeds the active window from the running DE to the system service,
-#     so application filters work under niri, XFCE and qtile. The bridge
+#     so application filters work under niri, sway, XFCE and qtile. The bridge
 #     binary variant must match the running DE — picked at start.
 #
 # Replaces the old user-service setup; TTYs and the ly greeter stay QWERTY.
@@ -20,23 +20,32 @@
     {
       username,
       config,
+      lib,
       pkgs,
       ...
     }:
 
     let
       xremapNiri = pkgs.xremap.passthru.niri;
+      xremapWlroots = pkgs.xremap.passthru.wlroots;
       xremapX11 = pkgs.xremap.passthru.x11;
       xremapSocket = pkgs.xremap.passthru.socket;
 
       # The bridge variant must match the running DE; detect from the session env.
-      # niri first, the generic X11 (wmctrl) bridge for xfce/qtile/anything
-      # with a display — and a graceful idle when nothing is supported,
-      # instead of crash-looping (Restart = always, no start limit).
+      # niri first, sway (wlroots) before X11 since it sets DISPLAY too, the
+      # generic X11 (wmctrl) bridge for xfce/qtile/anything with a display —
+      # and a graceful idle when nothing is supported, instead of
+      # crash-looping (Restart = always, no start limit). The wlroots bridge
+      # is only pulled in where sway is enabled.
       bridgeWrapper = pkgs.writeShellScriptBin "xremap-bridge" ''
         if [ "$XDG_CURRENT_DESKTOP" = "niri" ] || [ -n "$NIRI_SOCKET" ]; then
           exec ${xremapNiri}/bin/xremap --bridge
         fi
+        ${lib.optionalString config.programs.sway.enable ''
+          if [ -n "$SWAYSOCK" ]; then
+            exec ${xremapWlroots}/bin/xremap --bridge
+          fi
+        ''}
         if [ -n "$DISPLAY" ]; then
           exec ${xremapX11}/bin/xremap --bridge
         fi
