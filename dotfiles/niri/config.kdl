@@ -389,6 +389,13 @@ window-rule {
     open-floating true
 }
 
+// nix-dots: satty (Print's screenshot-annotate) opens straight into fullscreen,
+// so the frozen frame doesn't flash in as a tiled column first.
+window-rule {
+    match app-id=r#"^com\.gabm\.satty$"#
+    open-fullscreen true
+}
+
 // Example: block out two password managers from screen capture.
 // (This example rule is commented out with a "/-" in front.)
 /-window-rule {
@@ -667,7 +674,10 @@ binds {
     // Mod+Space       { switch-layout "next"; }
     // Mod+Shift+Space { switch-layout "prev"; }
 
-    Print { screenshot; }
+    // nix-dots: Print freezes the screen to crop and annotate in satty
+    // (session/_utils.nix); niri's own picker moves to Shift+Print.
+    Print { spawn "screenshot-annotate"; }
+    Shift+Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 
