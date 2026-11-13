@@ -1,5 +1,6 @@
 # Laptop power (spectre: Yoga Pro 7 14IMH9, Core Ultra 7 155H) — CPU and
-# firmware power profiles, battery conservation mode, panel refresh rate.
+# firmware power profiles, battery conservation mode, panel refresh rate,
+# brightness cap on battery (battery-dim, run by udev on plug/unplug).
 # Commands: power-mode, battery-cap, refresh-rate (see TIPS.md).
 { flake, ... }:
 
@@ -214,8 +215,40 @@
           esac
         '';
       };
+
+      # battery-dim — run by udev on every AC plug/unplug event (all sessions,
+      # no compositor needed). Unplugged: remembers the brightness and caps it
+      # at 30% (about 1 W less than 50%); plugged in: restores it. Idempotent,
+      # because one plug event produces several udev events. Brightness you
+      # set by hand on battery sticks until the next plug-in.
+      batteryDim = pkgs.writeShellApplication {
+        name = "battery-dim";
+        runtimeInputs = [ pkgs.brightnessctl ];
+        text = ''
+          cap=30
+          saved=/run/battery-dim.saved
+          if grep -qs 1 /sys/class/power_supply/ADP*/online; then
+            if [[ -r $saved ]]; then
+              brightnessctl -q --class=backlight set "$(<"$saved")%"
+              rm -f "$saved"
+            fi
+          elif [[ ! -e $saved ]]; then
+            max=$(brightnessctl --class=backlight max)
+            now=$(brightnessctl --class=backlight get)
+            pct=$(((now * 100 + max / 2) / max))
+            if ((pct > cap)); then
+              echo "$pct" >"$saved"
+              brightnessctl -q --class=backlight set "$cap%"
+            fi
+          fi
+        '';
+      };
     in
     {
+      services.udev.extraRules = ''
+        SUBSYSTEM=="power_supply", KERNEL=="ADP*", ACTION=="change", RUN+="${batteryDim}/bin/battery-dim"
+      '';
+
       # auto-cpufreq instead of power-profiles-daemon (they conflict).
       services.power-profiles-daemon.enable = false;
 
