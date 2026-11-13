@@ -261,7 +261,7 @@ Two units, official multi-DE architecture:
 systemctl status xremap               # system daemon (dedicated `xremap` user)
 systemctl --user status xremap-bridge # per-session bridge (kde/niri variant, auto-picked)
 journalctl -u xremap -f               # daemon log
-journalctl --user -u xremap-bridge -f # bridge log; "active window: class:" lines
+journalctl --user -u xremap-bridge -f # bridge log; "application: <class>" lines
 ```
 
 If either fails, keys pass through unremapped (QWERTY) — nothing breaks.
@@ -304,11 +304,12 @@ matching definition), and the shifted-punctuation keymap excluded via
 `not: *games`. Making another app QWERTY is a four-step loop:
 
 **1. Detect** — tail the live log, focus the app you care about, read the
-`class` field (the `caption` is the window title, `class` is what you match on):
+`application:` line (the `window:` line above it is the title, the class is what you match on):
 
 ```bash
-journalctl --user -u xremap-bridge -f | grep "active window"
-# active window: caption: 'Momentum Mod - DX11', class: 'steam_app_1802710'
+journalctl --user -u xremap-bridge -f | grep "application:"
+# window: Momentum Mod - DX11       (the caption)
+# application: steam_app_1802710    (the class — match on this)
 ```
 
 **2. Decide** — real-world casebook from the config's first week:
@@ -336,6 +337,13 @@ shared:
 
 (YAML anchors must live under `shared:` — xremap rejects unknown top-level
 fields.)
+
+To keep one game that the wildcard catches on Graphite (or Semimak), add its
+class to `own_layout` in the same `shared:` block instead, as a `/^...$/`
+regex so `steam_app_3450` can't also match `steam_app_34500`. Those apps get
+the active layout through the `own-layout-*` blocks, which sit before the
+QWERTY one (xremap ignores `not` when a block also has `only`, so exceptions
+have to work by order).
 
 **4. Apply + verify** — `systemctl --user restart xremap` (or let the switch
 trigger do it), refocus the app, type-test, and confirm the journal shows the

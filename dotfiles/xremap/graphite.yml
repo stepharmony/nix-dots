@@ -6,16 +6,129 @@
 
 # Apps that get plain QWERTY instead of Graphite (games). xremap uses the first
 # matching definition, so the gated modmap below shadows the Graphite block.
-# Grow this list per app: launch it, then journalctl --user -u xremap | grep "active window"
+# Grow this list per app: launch it, then
+#   journalctl --user -u xremap-bridge -f | grep "application:"
 # NOTE: anchors must live under `shared:` — xremap rejects unknown top-level fields.
+#
+# own_layout carves exceptions out of `games`: those apps keep whichever layout
+# is active (Graphite or Semimak). xremap ignores `not` when a block also has
+# `only`, so this works by order instead: the own_layout blocks come before the
+# QWERTY one and reuse the layout tables below through anchors.
 shared:
   games: &games
     - /steam_app_/
     - /umu_/
+  own_layout: &own_layout
+    - /^steam_app_3450$/ # Typer Shark Deluxe
+
+  graphite_remap: &graphite_remap
+    # Number row: - → [ , = → ]
+    KEY_MINUS: KEY_LEFTBRACE
+    KEY_EQUAL: KEY_RIGHTBRACE
+
+    # Top row
+    KEY_Q: KEY_B
+    KEY_W: KEY_L
+    KEY_E: KEY_D
+    KEY_R: KEY_W
+    KEY_T: KEY_Z
+    KEY_Y: KEY_APOSTROPHE
+    KEY_U: KEY_F
+    KEY_I: KEY_O
+    KEY_O: KEY_U
+    KEY_P: KEY_J
+    KEY_LEFTBRACE: KEY_SEMICOLON
+    KEY_RIGHTBRACE: KEY_EQUAL
+
+    # Home row (capslock = backspace)
+    KEY_CAPSLOCK: KEY_BACKSPACE
+    KEY_A: KEY_N
+    KEY_S: KEY_R
+    KEY_D: KEY_T
+    KEY_F: KEY_S
+    KEY_H: KEY_Y
+    KEY_J: KEY_H
+    KEY_K: KEY_A
+    KEY_L: KEY_E
+    KEY_SEMICOLON: KEY_I
+    KEY_APOSTROPHE: KEY_COMMA
+
+    # Bottom row (Angle Mod) — c, v, / are identity in Graphite
+    KEY_Z: KEY_X
+    KEY_X: KEY_M
+    KEY_B: KEY_Q
+    KEY_N: KEY_P
+    KEY_M: KEY_K
+    KEY_COMMA: KEY_DOT
+    KEY_DOT: KEY_MINUS
+
+  semimak_remap: &semimak_remap
+    KEY_MINUS: KEY_LEFTBRACE
+    KEY_EQUAL: KEY_RIGHTBRACE
+
+    # Top row
+    KEY_Q: KEY_F
+    KEY_W: KEY_L
+    KEY_E: KEY_H
+    KEY_R: KEY_V
+    KEY_T: KEY_Z
+    KEY_Y: KEY_APOSTROPHE
+    KEY_U: KEY_W
+    KEY_I: KEY_U
+    KEY_O: KEY_O
+    KEY_P: KEY_Y
+    KEY_LEFTBRACE: KEY_SEMICOLON
+    KEY_RIGHTBRACE: KEY_EQUAL
+
+    # Home row (capslock = backspace)
+    KEY_CAPSLOCK: KEY_BACKSPACE
+    KEY_A: KEY_S
+    KEY_S: KEY_R
+    KEY_D: KEY_N
+    KEY_F: KEY_T
+    KEY_G: KEY_K
+    KEY_H: KEY_G
+    KEY_J: KEY_D
+    KEY_K: KEY_E
+    KEY_L: KEY_A
+    KEY_SEMICOLON: KEY_I
+    KEY_APOSTROPHE: KEY_COMMA
+
+    # Bottom row — / is identity
+    KEY_Z: KEY_X
+    KEY_X: KEY_J
+    KEY_C: KEY_B
+    KEY_V: KEY_M
+    KEY_B: KEY_Q
+    KEY_N: KEY_P
+    KEY_M: KEY_C
+    KEY_COMMA: KEY_MINUS
+    KEY_DOT: KEY_DOT
+
+  shifted_punctuation: &shifted_punctuation
+    Shift-KEY_APOSTROPHE: Shift-KEY_MINUS # phys Shift+Y → _
+    Shift-KEY_COMMA: Shift-KEY_SLASH # phys Shift+' → ?
+    Shift-KEY_MINUS: Shift-KEY_APOSTROPHE # phys Shift+. → "
+    Shift-KEY_SLASH: Shift-KEY_COMMA # phys Shift+/ → <
 
 modmap:
+  # Games that keep the active layout, see own_layout above. Must stay before
+  # the QWERTY block.
+  - name: own-layout-graphite
+    mode: ["default"]
+    application:
+      only: *own_layout
+    remap: *graphite_remap
+
+  - name: own-layout-semimak
+    mode: ["semimak"]
+    application:
+      only: *own_layout
+    remap: *semimak_remap
+
   # Plain QWERTY for the apps listed above — identity restores for every key
-  # the graphite block touches. First match wins, so this must stay FIRST.
+  # the graphite block touches. First match wins, so this must stay after the
+  # own-layout blocks and before the layouts.
   - name: qwerty-for-games
     application:
       only: *games
@@ -66,45 +179,7 @@ modmap:
     # pass through — no identity restore needed. Resets on reboot/restart.
     mode: ["default"]
     remap:
-      # Number row: - → [ , = → ]
-      KEY_MINUS: KEY_LEFTBRACE
-      KEY_EQUAL: KEY_RIGHTBRACE
-
-      # Top row
-      KEY_Q: KEY_B
-      KEY_W: KEY_L
-      KEY_E: KEY_D
-      KEY_R: KEY_W
-      KEY_T: KEY_Z
-      KEY_Y: KEY_APOSTROPHE
-      KEY_U: KEY_F
-      KEY_I: KEY_O
-      KEY_O: KEY_U
-      KEY_P: KEY_J
-      KEY_LEFTBRACE: KEY_SEMICOLON
-      KEY_RIGHTBRACE: KEY_EQUAL
-
-      # Home row (capslock = backspace)
-      KEY_CAPSLOCK: KEY_BACKSPACE
-      KEY_A: KEY_N
-      KEY_S: KEY_R
-      KEY_D: KEY_T
-      KEY_F: KEY_S
-      KEY_H: KEY_Y
-      KEY_J: KEY_H
-      KEY_K: KEY_A
-      KEY_L: KEY_E
-      KEY_SEMICOLON: KEY_I
-      KEY_APOSTROPHE: KEY_COMMA
-
-      # Bottom row (Angle Mod) — c, v, / are identity in Graphite
-      KEY_Z: KEY_X
-      KEY_X: KEY_M
-      KEY_B: KEY_Q
-      KEY_N: KEY_P
-      KEY_M: KEY_K
-      KEY_COMMA: KEY_DOT
-      KEY_DOT: KEY_MINUS
+    remap: *graphite_remap
 
   - name: semimak-jqc
     # Semimak-JQC with Graphite punctuation, two vowel columns swapped
@@ -114,47 +189,7 @@ modmap:
     # punctuation (the Graphite keymap block below serves this mode too).
     mode: ["semimak"]
     remap:
-      KEY_MINUS: KEY_LEFTBRACE
-      KEY_EQUAL: KEY_RIGHTBRACE
-
-      # Top row
-      KEY_Q: KEY_F
-      KEY_W: KEY_L
-      KEY_E: KEY_H
-      KEY_R: KEY_V
-      KEY_T: KEY_Z
-      KEY_Y: KEY_APOSTROPHE
-      KEY_U: KEY_W
-      KEY_I: KEY_U
-      KEY_O: KEY_O
-      KEY_P: KEY_Y
-      KEY_LEFTBRACE: KEY_SEMICOLON
-      KEY_RIGHTBRACE: KEY_EQUAL
-
-      # Home row (capslock = backspace)
-      KEY_CAPSLOCK: KEY_BACKSPACE
-      KEY_A: KEY_S
-      KEY_S: KEY_R
-      KEY_D: KEY_N
-      KEY_F: KEY_T
-      KEY_G: KEY_K
-      KEY_H: KEY_G
-      KEY_J: KEY_D
-      KEY_K: KEY_E
-      KEY_L: KEY_A
-      KEY_SEMICOLON: KEY_I
-      KEY_APOSTROPHE: KEY_COMMA
-
-      # Bottom row — / is identity
-      KEY_Z: KEY_X
-      KEY_X: KEY_J
-      KEY_C: KEY_B
-      KEY_V: KEY_M
-      KEY_B: KEY_Q
-      KEY_N: KEY_P
-      KEY_M: KEY_C
-      KEY_COMMA: KEY_MINUS
-      KEY_DOT: KEY_DOT
+    remap: *semimak_remap
 
 # Graphite custom shifted punctuation (Kanata-fork style). keymap entries match
 # on the *modmapped* key, so the physical source keys never collide. Note: keys
@@ -195,6 +230,7 @@ keymap:
     remap:
       Alt-KEY_ESC: { set_mode: default }
 
+
   - name: graphite-shifted-punctuation
     # Graphite punctuation sleeps in friend (qwerty) mode too. Semimak shares
     # it: the entries match the modmapped key, so - and . keep their shifts
@@ -203,8 +239,13 @@ keymap:
     exact_match: true
     application:
       not: *games
-    remap:
-      Shift-KEY_APOSTROPHE: Shift-KEY_MINUS # phys Shift+Y → _
-      Shift-KEY_COMMA: Shift-KEY_SLASH # phys Shift+' → ?
-      Shift-KEY_MINUS: Shift-KEY_APOSTROPHE # phys Shift+. → "
-      Shift-KEY_SLASH: Shift-KEY_COMMA # phys Shift+/ → <
+    remap: *shifted_punctuation
+
+  # The own_layout games are inside `games`, so the block above skips them;
+  # this one gives them the same punctuation.
+  - name: own-layout-shifted-punctuation
+    mode: ["default", "semimak"]
+    exact_match: true
+    application:
+      only: *own_layout
+    remap: *shifted_punctuation
