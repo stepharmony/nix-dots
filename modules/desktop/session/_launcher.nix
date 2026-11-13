@@ -5,7 +5,8 @@
 
 let
   # power-menu — lock / log out / suspend / hibernate / reboot / shut down,
-  # from the qtile bar's power button and Mod+Shift+E there; works in niri too.
+  # from the qtile bar's power button, and Mod+Shift+E there and in sway;
+  # works in niri too.
   # Hibernate is only offered where logind allows it (not on manus).
   powerMenu = pkgs.writeShellApplication {
     name = "power-menu";
@@ -27,6 +28,8 @@ let
         "Log out")
           if [[ -n ''${NIRI_SOCKET:-} ]]; then
             niri msg action quit --skip-confirmation
+          elif [[ -n ''${SWAYSOCK:-} ]]; then
+            swaymsg exit
           elif [[ ''${XDG_CURRENT_DESKTOP:-} == qtile ]]; then
             qtile cmd-obj -o cmd -f shutdown
           else

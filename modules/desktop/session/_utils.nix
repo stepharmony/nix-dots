@@ -1,4 +1,4 @@
-# Wayland session stack (Niri) — utilities used by config.kdl: clipboard
+# Wayland session stack (niri, sway) — utilities used by their configs: clipboard
 # (wl-clipboard + cliphist history), media/brightness keys, wallpaper, wifi, audio mixer.
 # Screenshots: Print is screenshot-annotate (below); niri's built-in UI is on
 # Shift+Print / Ctrl+Print / Alt+Print.
@@ -18,7 +18,11 @@
         jq
       ];
       text = ''
-        output=$(niri msg --json focused-output | jq -r .name)
+        if [[ -n ''${SWAYSOCK:-} ]]; then
+          output=$(swaymsg -t get_outputs | jq -r '.[] | select(.focused) | .name')
+        else
+          output=$(niri msg --json focused-output | jq -r .name)
+        fi
         mkdir -p "$HOME/Pictures/Screenshots"
         grim -o "$output" -t ppm - | satty -f - \
           --fullscreen current-screen \

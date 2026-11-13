@@ -1,4 +1,4 @@
-# Wallpaper-driven theming for the tiling sessions (niri + qtile) — matugen
+# Wallpaper-driven theming for the tiling sessions (niri, sway, qtile) — matugen
 # turns the wallpaper into a Material You palette and renders every template
 # in dotfiles/matugen/templates/ next to the hjem-managed configs, which
 # include/import those generated files. GTK3 and Qt follow the palette where
@@ -63,6 +63,8 @@ let
   outputs = {
     "niri-colors.kdl" = "~/.config/niri/colors.kdl";
     "waybar-colors.css" = "~/.config/waybar/colors.css";
+    "sway-colors" = "~/.config/sway/colors";
+    "i3status-rust-theme.toml" = "~/.config/i3status-rust/themes/matugen.toml";
     "rofi-colors.rasi" = "~/.config/rofi/colors.rasi";
     "mako-colors" = "~/.config/mako/colors";
     "dunst-colors.conf" = "~/.config/dunst/dunstrc.d/50-matugen.conf";
@@ -141,18 +143,29 @@ let
       }
 
       # signal <SIG> <name>: nixpkgs wraps many binaries, so the process may
-      # be called .<name>-wrapped (comm is what pkill -x matches). -O 3: never
-      # signal a process that just started and may not have its handler yet
-      # (the default action for USR1/USR2 is to terminate).
-      signal() { pkill "-$1" -O 3 -x "\.?$2(-wrapped)?" 2>/dev/null || true; }
+      # be called .<name>-wrapped (comm is what pkill -x matches, and it is
+      # cut at 15 characters: .i3status-rs-wr). -O 3: never signal a process
+      # that just started and may not have its handler yet (the default
+      # action for USR1/USR2 is to terminate).
+      signal() { pkill "-$1" -O 3 -x "\.?$2(-wr[a-z]*)?" 2>/dev/null || true; }
 
       reload() {
         if [[ -n ''${NIRI_SOCKET:-} ]]; then
           # Through niri, so swaybg gets its own scope like the startup one.
           signal TERM swaybg
           niri msg action spawn -- swaybg -m fill -i "$current" || true
+        elif [[ -n ''${SWAYSOCK:-} ]]; then
+          signal TERM swaybg
+          swaymsg -q exec "swaybg -m fill -i '$current'" || true
+          # sway only reads its config at startup and on `reload`, which
+          # would also restart the bar and its tray; the generated colours
+          # are runtime commands too, and swaybar repaints in place.
+          while read -r line; do
+            [[ -z $line || $line == \#* ]] || swaymsg -q "$line" || true
+          done <"''${XDG_CONFIG_HOME:-$HOME/.config}/sway/colors"
         fi
         signal USR2 waybar # reload style (niri reloads colors.kdl itself)
+        signal USR2 i3status-rs # restarts in place with the new theme
         if command -v makoctl >/dev/null; then makoctl reload 2>/dev/null || true; fi
         if command -v dunstctl >/dev/null; then dunstctl reload 2>/dev/null || true; fi
         signal USR1 kitty

@@ -59,7 +59,7 @@
                 target=performance
               fi
               ${sysfs} profile "$target"
-              pkill -RTMIN+9 -O 3 -x '\.?waybar(-wrapped)?' 2>/dev/null || true
+              pkill -RTMIN+9 -O 3 -x '\.?(waybar|i3status-rs)(-wr[a-z]*)?' 2>/dev/null || true
               notify-send -t 1500 "Power mode" "$target" || true
               ;;
             *)
@@ -98,10 +98,10 @@
       };
 
       # refresh-rate [toggle|low|high|60|120|status|watch] — the internal
-      # panel's (eDP) refresh rate under niri (niri msg) or X11/qtile
+      # panel's (eDP) refresh rate under niri (niri msg), sway (swaymsg) or X11/qtile
       # (xrandr), using the modes reported at the current resolution (low =
-      # slowest, high = fastest; 60/120 are aliases). `watch` (spawned by
-      # niri's config.kdl and qtile's autostart) sets high on AC and low on
+      # slowest, high = fastest; 60/120 are aliases). `watch` (spawned by the
+      # niri and sway configs and qtile's autostart) sets high on AC and low on
       # battery, re-applying only when the AC state changes, so a manual
       # toggle sticks until the next plug/unplug. auto-cpufreq can't do this:
       # it only touches CPU/firmware/battery settings, not the display.
@@ -124,6 +124,14 @@
               | .modes[.current_mode // 0] as $c
               | [.modes[] | select(.width == $c.width and .height == $c.height) | .refresh_rate] as $r
               | "\($n) \($c.width) \($c.height) \($c.refresh_rate) \($r | min) \($r | max)"' <<<"$outputs" | head -n1)
+          elif [[ -n ''${SWAYSOCK:-} ]]; then
+            # Before the X11 branch: sway sets DISPLAY too (Xwayland).
+            backend=sway
+            outputs=$(swaymsg -t get_outputs 2>/dev/null) || exit 0
+            read -r name w h current low high < <(jq -r '
+              .[] | select(.name | startswith("eDP")) | .current_mode as $c
+              | [.modes[] | select(.width == $c.width and .height == $c.height) | .refresh] as $r
+              | "\(.name) \($c.width) \($c.height) \($c.refresh) \($r | min) \($r | max)"' <<<"$outputs" | head -n1)
           elif [[ -n ''${DISPLAY:-} ]]; then
             backend=x11
             # Mode lines under the eDP output at its current resolution;
@@ -151,19 +159,25 @@
           [[ -n ''${name:-} ]] || exit 0
 
           alive() {
-            if [[ $backend == niri ]]; then niri msg version >/dev/null 2>&1; else xrandr --query >/dev/null 2>&1; fi
+            case $backend in
+              niri) niri msg version >/dev/null 2>&1 ;;
+              sway) swaymsg -t get_version >/dev/null 2>&1 ;;
+              *) xrandr --query >/dev/null 2>&1 ;;
+            esac
           }
 
           set_rate() {
             if [[ $backend == niri ]]; then
               niri msg output "$name" mode "''${w}x''${h}@$(awk -v r="$1" 'BEGIN { printf "%.3f", r / 1000 }')"
+            elif [[ $backend == sway ]]; then
+              swaymsg -q output "$name" mode "''${w}x''${h}@$(awk -v r="$1" 'BEGIN { printf "%.3f", r / 1000 }')Hz"
             else
               xrandr --output "$name" --mode "''${w}x''${h}" --rate "$(awk -v r="$1" 'BEGIN { printf "%.2f", r / 1000 }')"
             fi
-            # -O 3: a waybar that is still starting has no handler for this
+            # -O 3: a bar that is still starting has no handler for this
             # signal yet, and its default action is to terminate — the
             # watcher's first apply at login used to kill the bar.
-            pkill -RTMIN+8 -O 3 -x '\.?waybar(-wrapped)?' 2>/dev/null || true
+            pkill -RTMIN+8 -O 3 -x '\.?(waybar|i3status-rs)(-wr[a-z]*)?' 2>/dev/null || true
           }
           on_ac() { grep -qs 1 /sys/class/power_supply/ADP*/online; }
 
@@ -183,7 +197,7 @@
               }
               apply || true
               # Wake on power_supply events, and at least once a minute to
-              # notice that this session's niri/X server has exited (then
+              # notice that this session's compositor/X server has exited (then
               # stop, taking udevadm along) — otherwise a logout leaves the
               # watcher behind.
               exec {events}< <(exec udevadm monitor --udev --subsystem-match=power_supply)

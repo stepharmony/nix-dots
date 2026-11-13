@@ -1,4 +1,4 @@
-# Wayland session stack (Niri) — screen lock, idle management,
+# Wayland session stack (niri, sway) — screen lock, idle management,
 # polkit agent. swayidle reads the default ~/.config/swayidle/config
 # (deployed by hjem); swaylock likewise via the lock binds.
 { pkgs, lib, ... }:
@@ -13,6 +13,20 @@
     # bin/lxqt-policykit-agent, which silently broke the old path.
     (pkgs.writeShellScriptBin "polkit-agent" ''
       exec ${lib.getExe' pkgs.lxqt.lxqt-policykit "lxqt-policykit-agent"}
+    '')
+    # monitors-power off|on|toggle — swayidle's idle timeout, for whichever
+    # compositor runs it. niri wakes the monitors on any input by itself;
+    # sway needs the `on` (swayidle's resume), and `toggle` for its
+    # Mod+Shift+P (sway can't toggle all outputs at once).
+    (pkgs.writeShellScriptBin "monitors-power" ''
+      state=$1
+      if [ -n "''${SWAYSOCK:-}" ]; then
+        if [ "$state" = toggle ]; then
+          if swaymsg -t get_outputs | ${lib.getExe pkgs.jq} -e 'any(.[]; .power)' >/dev/null; then state=off; else state=on; fi
+        fi
+        exec swaymsg "output * power $state"
+      fi
+      exec niri msg action "power-$state-monitors"
     '')
   ];
 }

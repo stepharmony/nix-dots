@@ -1,8 +1,9 @@
-# swayidle — Niri session idle management (spawned by config.kdl as
-# `swayidle -w`). Deployed by hjem to ~/.config/swayidle/config.
+# swayidle — idle management for the niri and sway sessions (spawned by
+# their configs as `swayidle -w`). Deployed by hjem to ~/.config/swayidle/config.
 # Times in seconds. swaylock reads ~/.config/swaylock/config.
 timeout 300 'swaylock'
-timeout 600 'niri msg action power-off-monitors'
+# monitors-power: modules/desktop/session/_idle-lock.nix.
+timeout 600 'monitors-power off' resume 'monitors-power on'
 before-sleep 'swaylock'
 # loginctl lock-session (e.g. power-menu's Lock) — swaylock forks once locked.
 lock 'swaylock -f'
