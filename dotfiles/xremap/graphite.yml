@@ -178,7 +178,6 @@ modmap:
     # the daemon to the `qwerty` mode, where this block is skipped and keys
     # pass through — no identity restore needed. Resets on reboot/restart.
     mode: ["default"]
-    remap:
     remap: *graphite_remap
 
   - name: semimak-jqc
@@ -188,7 +187,6 @@ modmap:
     # the bottom-row - and . swap places, and they keep their shifted
     # punctuation (the Graphite keymap block below serves this mode too).
     mode: ["semimak"]
-    remap:
     remap: *semimak_remap
 
 # Graphite custom shifted punctuation (Kanata-fork style). keymap entries match
