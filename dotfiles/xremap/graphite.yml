@@ -18,6 +18,7 @@ shared:
   games: &games
     - /steam_app_/
     - /umu_/
+    - com.bitwig.BitwigStudio # shortcuts are QWERTY-based, not a game
   own_layout: &own_layout
     - /^steam_app_3450$/ # Typer Shark Deluxe
 
