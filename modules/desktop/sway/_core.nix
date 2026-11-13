@@ -73,6 +73,17 @@ in
       xdg.portal.wlr.settings.screencast.chooser_type = "none";
     }
 
+    # The gcr ssh-agent (gnome-keyring's replacement for ssh-agent) publishes
+    # SSH_AUTH_SOCK only into systemd's user environment. Niri runs as a
+    # systemd service and inherits it; ly starts sway directly, so without
+    # this every shell under sway has no agent and ssh/git ask for the key's
+    # passphrase on each use. The path is the socket the agent unit listens on.
+    (lib.mkIf config.services.gnome.gcr-ssh-agent.enable {
+      programs.sway.extraSessionCommands = ''
+        export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
+      '';
+    })
+
     (lib.mkIf cfg.enable {
       programs.sway.extraSessionCommands = ''
         # X11 apps connect to xwayland-satellite below; sway's own Xwayland is
