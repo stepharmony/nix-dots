@@ -675,11 +675,12 @@ binds {
     // Mod+Shift+Space { switch-layout "prev"; }
 
     // nix-dots: Print freezes the screen to crop and annotate in satty
-    // (session/_utils.nix); niri's own picker moves to Shift+Print.
+    // (session/_utils.nix), Alt+Print does the focused window; niri's own picker
+    // moves to Shift+Print.
     Print { spawn "screenshot-annotate"; }
     Shift+Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    Alt+Print { spawn "screenshot-annotate" "window"; }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here

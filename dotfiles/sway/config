@@ -259,13 +259,14 @@ bindsym $mod+Shift+v focus mode_toggle
 # switch tabs, Mod+Ctrl+Left/Right reorder them.
 bindsym $mod+Shift+w layout toggle tabbed split
 
-# Print freezes the screen to crop and annotate in satty
+# Print freezes the screen to crop and annotate in satty, Alt+Print annotates the
+# focused window
 # (modules/desktop/session/_utils.nix); the plain shots (screenshot-sway,
 # _scripts.nix) are saved and copied like niri's.
 bindsym Print exec screenshot-annotate
 bindsym Shift+Print exec screenshot-sway region
 bindsym Ctrl+Print exec screenshot-sway screen
-bindsym Mod1+Print exec screenshot-sway window
+bindsym Mod1+Print exec screenshot-annotate window
 
 # Escape hatch for apps that grab the keyboard shortcuts (remote desktop,
 # VMs): works even while they do.
