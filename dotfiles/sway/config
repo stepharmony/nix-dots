@@ -1,0 +1,275 @@
+# nix-dots: sway session, translated from the niri one (dotfiles/niri/config.kdl):
+# same session stack, same binds where sway's tiling tree has an equivalent.
+# Deployed by hjem to ~/.config/sway/config; sway reads it at login and on
+# `swaymsg reload`. Reference: sway(5), sway-input(5), sway-output(5), sway-bar(5).
+#
+# xremap remaps below the compositor, so binds see *Graphite* letters, as in niri.
+#
+# No sway equivalent, so unbound here: the overview (Mod+O), first/last column
+# (Mod+Home/End), consume/expel (Mod+[ ]), reordering workspaces
+# (Mod+Shift+Page_Up/Down), reset height (Mod+Ctrl+R), maximize to edges
+# (Mod+M), expand to available width (Mod+Ctrl+F), center visible columns
+# (Mod+Ctrl+C).
+
+set $mod Mod4
+
+### Input (niri's input block)
+
+input type:keyboard {
+    # Right Alt as the Compose key.
+    xkb_options compose:ralt
+    repeat_delay 250
+    repeat_rate 25
+    xkb_numlock enabled
+}
+
+input type:touchpad {
+    tap enabled
+    natural_scroll enabled
+    accel_profile flat
+}
+
+# 1:1 pointer (G502 X).
+input type:pointer {
+    accel_profile flat
+}
+
+focus_follows_mouse yes
+
+### Outputs
+
+# spectre's panel at the scale niri picks for it (sway only guesses 1 or 2).
+output eDP-1 scale 1.75
+# manus's 27" 1080p gaming panel at its exact EDID refresh rate.
+output DP-3 mode 1920x1080@239.964Hz
+
+### Layout
+
+# niri's 16 px gaps with a 4 px focus ring inside them: sway's border is part
+# of the window, so 4 (border) + 8 (gap) + 4 (border) between two windows and
+# 4 + 8 + 4 to the screen edge.
+gaps inner 8
+gaps outer 4
+default_border pixel 4
+default_floating_border pixel 4
+# Titles only show in tabbed containers (Mod+Shift+W).
+font pango:Obel Mono, JetBrainsMono Nerd Font 10
+title_align center
+# Mod+drag moves a floating window, Mod+right-drag resizes it.
+floating_modifier $mod normal
+
+# Fallback colours (niri's default focus ring); ~/.config/sway/colors,
+# included at the end, overrides them with the wallpaper palette. Only the
+# focused window has a visible ring, as in niri.
+#                       border  background text    indicator child_border
+client.focused          #7fc8ff #7fc8ff    #18181b #7fc8ff   #7fc8ff
+client.focused_inactive #505050 #27272a    #e4e4e7 #505050   #505050
+client.unfocused        #27272a #18181b    #a1a1aa #00000000 #00000000
+client.urgent           #9b0000 #9b0000    #e4e4e7 #9b0000   #9b0000
+
+### Bar: swaybar, with i3status-rust (~/.config/i3status-rust/config.toml)
+### for everything right of the workspaces.
+
+bar {
+    id bar-0
+    position top
+    height 30
+    font pango:Obel Mono, JetBrainsMono Nerd Font 10
+    status_command i3status-rs
+    status_padding 0
+    status_edge_padding 0
+    workspace_min_width 30
+    icon_theme oxygen
+    tray_padding 6
+    # Right-click opens an icon's menu, as in waybar.
+    tray_bindsym button3 ContextMenu
+    colors {
+        background #18181beb
+        statusline #e4e4e7
+        separator  #505050
+        #                  border    background text
+        focused_workspace  #7fc8ff   #7fc8ff    #18181b
+        active_workspace   #00000000 #27272a    #e4e4e7
+        inactive_workspace #00000000 #00000000  #a1a1aa
+        urgent_workspace   #9b0000   #9b0000    #e4e4e7
+        binding_mode       #7fc8ff   #7fc8ff    #18181b
+    }
+}
+
+### Autostart: the session stack. Each reads its config from its default
+### ~/.config location (deployed by hjem); packages come from
+### modules/desktop/session/. GTK_THEME / QT_QPA_PLATFORMTHEME are exported
+### before sway starts (modules/desktop/sway/_core.nix).
+
+exec swayidle -w
+exec polkit-agent
+exec sunsetr
+# Calendar popup behind the bar's clock and the notification daemon.
+exec qs -c calendar
+exec qs -c notif
+exec wl-paste --watch cliphist store
+exec swaybg -m fill -i ~/.local/state/wallpaper/current
+# NetworkManager tray icon (wifi list, password prompts, VPNs).
+exec nm-applet --indicator
+# Bluetooth tray icon (blueman; installed on spectre only).
+exec command -v blueman-applet >/dev/null && exec blueman-applet
+# Internal panel 120 Hz on AC, 60 Hz on battery.
+exec refresh-rate watch
+
+### Window rules
+
+for_window [app_id="firefox$" title="^Picture-in-Picture$"] floating enable
+# Steam's settings window behaves better floating (Steam is an X11 client).
+for_window [class="^steam$" title="^Steam Settings$"] floating enable
+# satty (Print's screenshot-annotate) covers the screen it froze.
+for_window [app_id="^com\.gabm\.satty$"] fullscreen enable
+
+### Binds
+
+# Every bind in rofi (niri's hotkey overlay).
+bindsym $mod+Shift+slash exec sway-keys
+
+bindsym $mod+t exec kitty
+bindsym $mod+e exec thunar
+# Pick a wallpaper (recolours the session).
+bindsym $mod+w exec wallpaper-pick
+bindsym $mod+d exec rofi -show drun
+bindsym $mod+Mod1+l exec swaylock
+# Clipboard history picker (cliphist store runs at startup).
+bindsym $mod+Shift+c exec cliphist list | rofi -dmenu -p clipboard | cliphist decode | wl-copy
+# Laptop power profile and panel refresh rate (modules/hardware/laptop.nix).
+bindsym $mod+Mod1+p exec power-mode toggle
+bindsym $mod+Mod1+r exec refresh-rate toggle
+# Sticky: the window floats and shows on every workspace of its output.
+bindsym $mod+p floating enable, sticky toggle
+bindsym $mod+Shift+n exec qs ipc -c notif call notifs toggle
+# GPU Screen Recorder overlay (modules/gaming.nix).
+bindsym --no-repeat Mod1+z exec gsr-ui-cli toggle-show
+bindsym --locked $mod+Mod1+s exec pkill orca || exec orca
+
+# Volume, media and brightness keys, also while locked.
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioStop exec playerctl stop
+bindsym --locked XF86AudioPrev exec playerctl previous
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86MonBrightnessUp exec brightnessctl --class=backlight set +10%
+bindsym --locked XF86MonBrightnessDown exec brightnessctl --class=backlight set 10%-
+
+bindsym --no-repeat $mod+q kill
+
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+bindsym $mod+Ctrl+Left move left
+bindsym $mod+Ctrl+Down move down
+bindsym $mod+Ctrl+Up move up
+bindsym $mod+Ctrl+Right move right
+
+bindsym $mod+Shift+Left focus output left
+bindsym $mod+Shift+Down focus output down
+bindsym $mod+Shift+Up focus output up
+bindsym $mod+Shift+Right focus output right
+bindsym $mod+Shift+Ctrl+Left move container to output left, focus output left
+bindsym $mod+Shift+Ctrl+Down move container to output down, focus output down
+bindsym $mod+Shift+Ctrl+Up move container to output up, focus output up
+bindsym $mod+Shift+Ctrl+Right move container to output right, focus output right
+
+# Next/previous workspace on this output, niri-style: going down from the
+# last one opens a new empty workspace (sway-workspace,
+# modules/desktop/sway/_scripts.nix).
+bindsym $mod+Next exec sway-workspace down
+bindsym $mod+Prior exec sway-workspace up
+bindsym $mod+Ctrl+Next exec sway-workspace down move
+bindsym $mod+Ctrl+Prior exec sway-workspace up move
+# Wheel: button4/5 are up/down, button6/7 left/right.
+bindsym --whole-window $mod+button5 exec sway-workspace down
+bindsym --whole-window $mod+button4 exec sway-workspace up
+bindsym --whole-window $mod+Ctrl+button5 exec sway-workspace down move
+bindsym --whole-window $mod+Ctrl+button4 exec sway-workspace up move
+bindsym --whole-window $mod+button7 focus right
+bindsym --whole-window $mod+button6 focus left
+bindsym --whole-window $mod+Ctrl+button7 move right
+bindsym --whole-window $mod+Ctrl+button6 move left
+bindsym --whole-window $mod+Shift+button5 focus right
+bindsym --whole-window $mod+Shift+button4 focus left
+bindsym --whole-window $mod+Ctrl+Shift+button5 move right
+bindsym --whole-window $mod+Ctrl+Shift+button4 move left
+
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+# The window goes there and you follow it, as in niri.
+bindsym $mod+Ctrl+1 move container to workspace number 1, workspace number 1
+bindsym $mod+Ctrl+2 move container to workspace number 2, workspace number 2
+bindsym $mod+Ctrl+3 move container to workspace number 3, workspace number 3
+bindsym $mod+Ctrl+4 move container to workspace number 4, workspace number 4
+bindsym $mod+Ctrl+5 move container to workspace number 5, workspace number 5
+bindsym $mod+Ctrl+6 move container to workspace number 6, workspace number 6
+bindsym $mod+Ctrl+7 move container to workspace number 7, workspace number 7
+bindsym $mod+Ctrl+8 move container to workspace number 8, workspace number 8
+bindsym $mod+Ctrl+9 move container to workspace number 9, workspace number 9
+
+# Closest to niri's consume/expel: the next window opens below the focused
+# one (comma) or beside it (period).
+bindsym $mod+comma splitv
+bindsym $mod+period splith
+
+# Preset widths and heights, 1/3, 1/2, 2/3 (sway-preset, _scripts.nix).
+bindsym $mod+r exec sway-preset width
+bindsym $mod+Shift+r exec sway-preset width back
+bindsym $mod+Ctrl+Shift+r exec sway-preset height
+bindsym $mod+minus resize shrink width 10 ppt
+bindsym $mod+equal resize grow width 10 ppt
+bindsym $mod+Shift+minus resize shrink height 10 ppt
+bindsym $mod+Shift+equal resize grow height 10 ppt
+
+# sway has no maximize, so Mod+F is fullscreen too.
+bindsym $mod+f fullscreen toggle
+bindsym $mod+Shift+f fullscreen toggle
+# Centres a floating window.
+bindsym $mod+c move position center
+
+bindsym $mod+v floating toggle
+bindsym $mod+Shift+v focus mode_toggle
+# Mod+W is the wallpaper picker; tabbed is on Shift, as in niri.
+bindsym $mod+Shift+w layout toggle tabbed split
+
+# Print freezes the screen to crop and annotate in satty
+# (modules/desktop/session/_utils.nix); the plain shots (screenshot-sway,
+# _scripts.nix) are saved and copied like niri's.
+bindsym Print exec screenshot-annotate
+bindsym Shift+Print exec screenshot-sway region
+bindsym Ctrl+Print exec screenshot-sway screen
+bindsym Mod1+Print exec screenshot-sway window
+
+# Escape hatch for apps that grab the keyboard shortcuts (remote desktop,
+# VMs): works even while they do.
+bindsym --inhibited $mod+Escape seat - shortcuts_inhibitor toggle
+
+# Lock / log out / suspend / reboot / shut down (power-menu,
+# modules/desktop/session/_launcher.nix).
+bindsym $mod+Shift+e exec power-menu
+bindsym Ctrl+Mod1+Delete exec power-menu
+
+# Monitors off; the same keys turn them back on (monitors-power,
+# modules/desktop/session/_idle-lock.nix).
+bindsym $mod+Shift+p exec monitors-power toggle
+
+# NixOS: imports the session environment into systemd and D-Bus and starts
+# sway-session.target (graphical-session.target: xremap-bridge, gsr-ui, portals).
+include /etc/sway/config.d/*
+
+# Wallpaper palette (generated by matugen, `wallpaper`): window and bar
+# colours. Missing before the first generation, which sway tolerates.
+include ~/.config/sway/colors

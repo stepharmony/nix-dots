@@ -20,6 +20,7 @@
         flake.modules.nixos.desktop
         flake.modules.nixos.session
         flake.modules.nixos.niri
+        flake.modules.nixos.sway
         flake.modules.nixos.specialisations
         flake.modules.nixos.xremap
         flake.modules.nixos.intel

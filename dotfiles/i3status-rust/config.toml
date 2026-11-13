@@ -1,0 +1,95 @@
+# i3status-rust — the status blocks of the sway bar (swaybar's
+# status_command, dotfiles/sway/config), after waybar's modules in niri
+# (dotfiles/waybar/config.jsonc). Deployed by hjem to
+# ~/.config/i3status-rust/config.toml.
+# Block reference: https://docs.rs/i3status-rs/latest/i3status_rs/blocks/
+
+# Colours come from themes/matugen.toml, generated from the wallpaper by
+# matugen (`wallpaper`, modules/desktop/session/_theming.nix).
+[theme]
+theme = "matugen"
+
+[icons]
+icons = "material-nf"
+
+[[block]]
+block = "focused_window"
+# Not sway's IPC: this one still knows the focused window after `wallpaper`
+# restarts i3status-rs in place.
+driver = "wlr_toplevel_management"
+format = " $title.str(max_w:60) "
+
+[[block]]
+block = "sound"
+format = " $icon {$volume|muted} "
+show_volume_when_muted = false
+step_width = 5
+# Muted is dimmed, not a warning.
+theme_overrides = { warning_fg = { link = "info_fg" } }
+[[block.click]]
+button = "left"
+action = "toggle_mute"
+[[block.click]]
+button = "right"
+cmd = "pavucontrol"
+
+[[block]]
+block = "net"
+format = " $icon {$ssid|wired} "
+inactive_format = " 󰤭 offline "
+missing_format = " 󰤭 offline "
+# Network list lives in the nm-applet tray icon; this opens the editor.
+[[block.click]]
+button = "left"
+cmd = "nm-connection-editor"
+
+# Internal panel refresh rate (refresh-rate, modules/hardware/laptop.nix);
+# click toggles 60/120 Hz. Empty, so hidden, without an internal panel.
+[[block]]
+block = "custom"
+command = "refresh-rate status 2>/dev/null"
+interval = 10
+signal = 8
+hide_when_empty = true
+[[block.click]]
+button = "left"
+cmd = "refresh-rate toggle"
+
+# Lenovo platform profile (power-mode, modules/hardware/laptop.nix); click
+# toggles performance.
+[[block]]
+block = "custom"
+command = "power-mode status 2>/dev/null"
+interval = 5
+signal = 9
+hide_when_empty = true
+[[block.click]]
+button = "left"
+cmd = "power-mode toggle"
+
+# The laptop's own battery only. Accent while charging; good/info are set out
+# of reach so a discharging battery is only coloured when low.
+[[block]]
+block = "battery"
+device = "BAT0"
+format = " $icon $percentage "
+full_format = " $icon $percentage "
+not_charging_format = " $icon $percentage "
+missing_format = ""
+good = 100
+info = 0
+warning = 25
+critical = 10
+
+[[block]]
+block = "time"
+interval = 5
+format = " $timestamp.datetime(f:'%a %d %b  %H:%M') "
+# Quickshell calendar popup (dotfiles/quickshell/calendar/); GNOME Calendar
+# if it isn't running. Right-click: GNOME Calendar.
+[[block.click]]
+button = "left"
+cmd = "qs ipc -c calendar call calendar toggle || gnome-calendar"
+[[block.click]]
+button = "right"
+cmd = "gnome-calendar"

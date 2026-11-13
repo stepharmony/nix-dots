@@ -17,6 +17,7 @@
         # Strip the Wayland side; the packages stay but no sessions or
         # services come up, and lightdm only lists X11 sessions anyway.
         programs.niri.enable = lib.mkForce false;
+        programs.sway.enable = lib.mkForce false;
         services.displayManager.ly.enable = lib.mkForce false;
         services.displayManager.defaultSession = lib.mkForce "xfce";
       };
