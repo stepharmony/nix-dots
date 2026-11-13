@@ -9,7 +9,10 @@ bar bar-0 colors background #{{colors.surface.default.hex_stripped}}eb
 bar bar-0 colors statusline {{colors.on_surface.default.hex}}
 bar bar-0 colors separator {{colors.outline.default.hex}}
 bar bar-0 colors focused_workspace {{colors.primary.default.hex}} {{colors.primary.default.hex}} {{colors.on_primary.default.hex}}
-bar bar-0 colors active_workspace #00000000 {{colors.surface_container_high.default.hex}} {{colors.on_surface.default.hex}}
-bar bar-0 colors inactive_workspace #00000000 #00000000 {{colors.on_surface_variant.default.hex}}
+# Opaque, never #00000000: swaybar paints a button's background without
+# blending, so a transparent one shows the wallpaper through the bar. The
+# idle buttons take the bar's own colour.
+bar bar-0 colors active_workspace {{colors.surface_container_high.default.hex}} {{colors.surface_container_high.default.hex}} {{colors.on_surface.default.hex}}
+bar bar-0 colors inactive_workspace #{{colors.surface.default.hex_stripped}}eb #{{colors.surface.default.hex_stripped}}eb {{colors.on_surface_variant.default.hex}}
 bar bar-0 colors urgent_workspace {{colors.error.default.hex}} {{colors.error.default.hex}} {{colors.on_error.default.hex}}
 bar bar-0 colors binding_mode {{colors.primary.default.hex}} {{colors.primary.default.hex}} {{colors.on_primary.default.hex}}

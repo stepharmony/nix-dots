@@ -89,8 +89,10 @@ bar {
         separator  #505050
         #                  border    background text
         focused_workspace  #7fc8ff   #7fc8ff    #18181b
-        active_workspace   #00000000 #27272a    #e4e4e7
-        inactive_workspace #00000000 #00000000  #a1a1aa
+        # Never #00000000 here: swaybar paints these without blending, so a
+        # transparent button shows the wallpaper through the bar.
+        active_workspace   #27272a   #27272a    #e4e4e7
+        inactive_workspace #18181beb #18181beb  #a1a1aa
         urgent_workspace   #9b0000   #9b0000    #e4e4e7
         binding_mode       #7fc8ff   #7fc8ff    #18181b
     }
@@ -220,10 +222,13 @@ bindsym $mod+Ctrl+7 move container to workspace number 7, workspace number 7
 bindsym $mod+Ctrl+8 move container to workspace number 8, workspace number 8
 bindsym $mod+Ctrl+9 move container to workspace number 9, workspace number 9
 
-# Closest to niri's consume/expel: the next window opens below the focused
-# one (comma) or beside it (period).
+# Orientation. Comma / period: the next window opens below / beside the
+# focused one, which makes a column / row of just those two (closest to
+# niri's consume/expel). Mod+S flips the whole container, the focused window
+# and its siblings, between side by side and stacked top to bottom.
 bindsym $mod+comma splitv
 bindsym $mod+period splith
+bindsym $mod+s layout toggle split
 
 # Preset widths and heights, 1/3, 1/2, 2/3 (sway-preset, _scripts.nix).
 bindsym $mod+r exec sway-preset width
@@ -242,7 +247,9 @@ bindsym $mod+c move position center
 
 bindsym $mod+v floating toggle
 bindsym $mod+Shift+v focus mode_toggle
-# Mod+W is the wallpaper picker; tabbed is on Shift, as in niri.
+# Mod+W is the wallpaper picker; tabbed is on Shift, as in niri. Turns the
+# focused window's container (all siblings) into tabs and back; Mod+Left/Right
+# switch tabs, Mod+Ctrl+Left/Right reorder them.
 bindsym $mod+Shift+w layout toggle tabbed split
 
 # Print freezes the screen to crop and annotate in satty
