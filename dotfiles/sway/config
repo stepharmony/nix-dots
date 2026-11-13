@@ -13,10 +13,11 @@
 
 set $mod Mod4
 
-# X11 apps run through xwayland-satellite (modules/desktop/sway/_core.nix), as
-# in niri: sway's own Xwayland has no HiDPI, so at a fractional scale it is
-# stretched and blurry.
-xwayland disable
+# X11 apps run through xwayland-satellite, as in niri: sway's own Xwayland has
+# no HiDPI, so at a fractional scale it is stretched and blurry. Whether that
+# is on is the Nix option programs.sway.xwaylandSatellite.enable
+# (modules/desktop/sway/_core.nix), which generates this file.
+include ~/.config/sway/xwayland
 
 ### Input (niri's input block)
 
