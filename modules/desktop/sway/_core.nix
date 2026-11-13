@@ -21,4 +21,12 @@
       export QT_QPA_PLATFORMTHEME=qt6ct
     '';
   };
+
+  # Screencasts (gpu-screen-recorder's portal capture, browsers, OBS) go
+  # through xdg-desktop-portal-wlr. Left on its default it asks which output
+  # to share with a chooser (slurp, wofi, ..., fuzzel) — none is installed, so
+  # it failed with "no output found" and gsr's replay never started. `none`
+  # shares an output without asking, which is also what a replay that starts
+  # at login needs. Which one is up to the portal (the only one, normally).
+  xdg.portal.wlr.settings.screencast.chooser_type = "none";
 }
