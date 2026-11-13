@@ -2,7 +2,7 @@
 # to be GTK3 or toolkit-free, so the per-session
 # theming (GTK_THEME / qt6ct, set only by niri and qtile) fully applies.
 # Defaults per session: dotfiles/xdg/tiling-mimeapps.list, deployed as
-# niri-mimeapps.list and qtile-mimeapps.list (XDG reads those only when
+# niri-, sway- and qtile-mimeapps.list (XDG reads those only when
 # XDG_CURRENT_DESKTOP matches, so XFCE's defaults are untouched).
 #
 # The terminal, in two places:

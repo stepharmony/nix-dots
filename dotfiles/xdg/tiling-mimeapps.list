@@ -36,16 +36,18 @@ application/yaml=Helix.desktop
 application/x-yaml=Helix.desktop
 application/xml=Helix.desktop
 
-image/png=imv.desktop
-image/jpeg=imv.desktop
-image/gif=imv.desktop
-image/webp=imv.desktop
-image/bmp=imv.desktop
-image/tiff=imv.desktop
-image/avif=imv.desktop
-image/heif=imv.desktop
-image/jxl=imv.desktop
-image/svg+xml=imv.desktop
+# imv-dir: opens the whole folder at the chosen image, so next/previous cycle
+# through its siblings (plain imv would show only the one file).
+image/png=imv-dir.desktop
+image/jpeg=imv-dir.desktop
+image/gif=imv-dir.desktop
+image/webp=imv-dir.desktop
+image/bmp=imv-dir.desktop
+image/tiff=imv-dir.desktop
+image/avif=imv-dir.desktop
+image/heif=imv-dir.desktop
+image/jxl=imv-dir.desktop
+image/svg+xml=imv-dir.desktop
 
 video/mp4=mpv.desktop
 video/x-matroska=mpv.desktop
