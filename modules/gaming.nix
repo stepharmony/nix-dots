@@ -12,6 +12,10 @@
         protontricks.enable = true;
       };
 
+      # Windows NT sync primitives in the kernel: Proton/Wine use them when
+      # present, which cuts CPU use and stutter in games that lean on locks.
+      boot.kernelModules = [ "ntsync" ];
+
       # nested compositor for games that misbehave as plain niri/XWayland windows
       programs.gamescope.enable = true;
 

@@ -26,6 +26,21 @@
         "zswap.max_pool_percent=20"
       ];
 
+      # Housekeeping borrowed from CachyOS-Settings.
+      # zswap is a RAM cache in front of swap: reading one page at a time is
+      # cheaper than the default read-ahead of 8 pages.
+      boot.kernel.sysctl."vm.page-cluster" = 0;
+      # Neither host uses the hardware watchdog; the module only adds wakeups.
+      boot.blacklistedKernelModules = [
+        "iTCO_wdt"
+        "iTCO_vendor_support"
+      ];
+      # A hung service delays shutdown by 10 s, not the default 90 s.
+      systemd.settings.Manager.DefaultTimeoutStopSec = "10s";
+      # The journal and coredumps otherwise grow until a tenth of the disk.
+      services.journald.settings.Journal.SystemMaxUse = "500M";
+      systemd.coredump.settings.Coredump.MaxUse = "500M";
+
       # Enable networking
       networking.networkmanager.enable = true;
       networking.networkmanager.plugins = with pkgs; [
