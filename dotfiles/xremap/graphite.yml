@@ -94,10 +94,10 @@ shared:
     KEY_SEMICOLON: KEY_I
     KEY_APOSTROPHE: KEY_COMMA
 
-    # Bottom row — / is identity
+    # Bottom row (Angle Mod) — / is identity
     KEY_Z: KEY_X
-    KEY_X: KEY_J
-    KEY_C: KEY_B
+    KEY_X: KEY_B
+    KEY_C: KEY_J
     KEY_V: KEY_M
     KEY_B: KEY_Q
     KEY_N: KEY_P
@@ -180,8 +180,9 @@ modmap:
     mode: ["default"]
     remap: *graphite_remap
 
-  - name: semimak-jqc
-    # Semimak-JQC with Graphite punctuation, two vowel columns swapped
+  - name: semimak-jqx
+    # Semimak-JQX (JQC with b and j swapped) with Graphite punctuation and two
+    # vowel columns swapped
     # (u/o, e/a). Opt-in: Alt+Shift+Esc flips to it and back to Graphite. The
     # number row, Caps-as-Backspace and the ' ; = , / keys are Graphite's. Only
     # the bottom-row - and . swap places, and they keep their shifted
