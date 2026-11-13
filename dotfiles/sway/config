@@ -13,6 +13,11 @@
 
 set $mod Mod4
 
+# X11 apps run through xwayland-satellite (modules/desktop/sway/_core.nix), as
+# in niri: sway's own Xwayland has no HiDPI, so at a fractional scale it is
+# stretched and blurry.
+xwayland disable
+
 ### Input (niri's input block)
 
 input type:keyboard {

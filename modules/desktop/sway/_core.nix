@@ -1,8 +1,11 @@
 # Sway session core: display-manager session, xdg portals (screencast via
-# portal-wlr), sway-session.target and sway's own Xwayland for X11 apps —
-# no xwayland-satellite here.
-{ pkgs, ... }:
+# portal-wlr), sway-session.target and xwayland-satellite for X11 apps.
+{ lib, pkgs, ... }:
 
+let
+  # The pin and why it exists: ../_xwayland-satellite.nix.
+  satellite = import ../_xwayland-satellite.nix pkgs;
+in
 {
   programs.sway = {
     enable = true;
@@ -19,7 +22,28 @@
     extraSessionCommands = ''
       export GTK_THEME=Matugen
       export QT_QPA_PLATFORMTHEME=qt6ct
+      # X11 apps connect to xwayland-satellite below; sway's own Xwayland is
+      # switched off in its config, so it no longer sets DISPLAY itself.
+      export DISPLAY=:0
     '';
+  };
+
+  # X11 apps (Steam, Proton games, Discord) through xwayland-satellite, as in
+  # niri, instead of sway's built-in Xwayland: that one has no HiDPI and sway
+  # stretches it, so at spectre's fractional 1.75 scale every X11 window was
+  # blurry. Satellite draws them at the panel's real resolution. The sockets
+  # are up at once and Xwayland itself starts when the first X11 app connects.
+  # Started with the session target, after sway has exported its environment.
+  systemd.user.services.xwayland-satellite = {
+    description = "xwayland-satellite (X11 apps in the sway session)";
+    wantedBy = [ "sway-session.target" ];
+    partOf = [ "sway-session.target" ];
+    serviceConfig = {
+      Type = "notify";
+      ExecStart = "${lib.getExe satellite} :0";
+      Restart = "on-failure";
+      RestartSec = 1;
+    };
   };
 
   # Screencasts (gpu-screen-recorder's portal capture, browsers, OBS) go
