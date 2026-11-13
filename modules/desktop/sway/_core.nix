@@ -25,6 +25,11 @@ in
       # X11 apps connect to xwayland-satellite below; sway's own Xwayland is
       # switched off in its config, so it no longer sets DISPLAY itself.
       export DISPLAY=:0
+      # With DISPLAY set at startup wlroots assumes it is being run inside an
+      # X11 session, opens that as a nested window and — nothing listening yet —
+      # fails with "Failed to open xcb connection": sway exited and you were
+      # logged straight out. Name the backends so it never guesses.
+      export WLR_BACKENDS=drm,libinput
     '';
   };
 
