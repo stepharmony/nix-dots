@@ -71,7 +71,7 @@ floating_modifier $mod normal
 #                       border  background text    indicator child_border
 client.focused          #7fc8ff #7fc8ff    #18181b #7fc8ff   #7fc8ff
 client.focused_inactive #505050 #27272a    #e4e4e7 #505050   #505050
-client.unfocused        #27272a #18181b    #a1a1aa #00000000 #00000000
+client.unfocused        #27272a #18181b    #a1a1aa #18181b   #18181b
 client.urgent           #9b0000 #9b0000    #e4e4e7 #9b0000   #9b0000
 
 ### Bar: swaybar, with i3status-rust (~/.config/i3status-rust/config.toml)
