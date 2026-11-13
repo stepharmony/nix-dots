@@ -50,9 +50,10 @@ output DP-3 mode 1920x1080@239.964Hz
 # 4 + 8 + 4 to the screen edge.
 gaps inner 8
 gaps outer 4
-default_border pixel 4
-default_floating_border pixel 4
-# Titles only show in tabbed containers (Mod+Shift+W).
+# A title bar on every window (the bar carries no window title), plus the 4 px
+# border; tabbed containers (Mod+Shift+W) show their tabs the same way.
+default_border normal 4
+default_floating_border normal 4
 font pango:Obel Mono, JetBrainsMono Nerd Font 10
 title_align center
 # Mod+drag moves a floating window, Mod+right-drag resizes it.

@@ -13,13 +13,6 @@ theme = "matugen"
 icons = "material-nf"
 
 [[block]]
-block = "focused_window"
-# Not sway's IPC: this one still knows the focused window after `wallpaper`
-# restarts i3status-rs in place.
-driver = "wlr_toplevel_management"
-format = " $title.str(max_w:60) "
-
-[[block]]
 block = "sound"
 format = " $icon {$volume|muted} "
 show_volume_when_muted = false
