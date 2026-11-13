@@ -19,6 +19,9 @@ shared:
     - /steam_app_/
     - /umu_/
     - com.bitwig.BitwigStudio # shortcuts are QWERTY-based, not a game
+    # Windows with no app id, which xremap's wlroots client names <unknown>:
+    # Bitwig's plugin (VST) windows, which the plugin host opens without one.
+    - "<unknown>"
   own_layout: &own_layout
     - /^steam_app_3450$/ # Typer Shark Deluxe
 
