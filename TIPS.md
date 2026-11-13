@@ -485,6 +485,31 @@ Niri session before deleting the pin comment. Track:
 - https://github.com/Supreeeme/xwayland-satellite/issues/468
 - the satellite rewrite (issue #373) — the real fix
 
+### helium-update: to iron out (notices a release only once the Linux build exists)
+
+Helium publishes in two repos. The browser is tagged in `imputnet/helium`
+(`0.21.3`); `imputnet/helium-linux` builds it and tags `0.21.3.1` about an
+hour later (0.21.1: 77 min, 0.21.2: 59 min, 0.21.3: 72 min after the browser
+tag). `helium-update` (`pkgs/helium/update.nix`) and the launch-time notifier
+(`checkUpdate` in `pkgs/helium/package.nix`) read only `helium-linux`'s
+`releases/latest` redirect, so until the Linux release exists there is nothing
+to download and nothing to notify about.
+
+Seen 2026-11-13: browser on 0.21.2.1, `0.21.3` visible on GitHub for an hour,
+no notification until `0.21.3.1` appeared. The version comparison itself is
+fine; the experience wants ironing out:
+
+- The notifier runs only when the browser launches, so it stays quiet while the
+  browser is left open for days.
+- No heads-up that a release is coming. Options: also watch `imputnet/helium`
+  and say "0.21.3 is out, Linux build pending" without offering `helium-update`,
+  or just accept the ~1 h lag and document it.
+- `releases/latest` skips pre-releases and drafts, and every launch notifies
+  again (no throttling). Decide if either matters.
+
+Re-check with the next release: compare the `helium` tag time with the
+`helium-linux` one, and with when the notification actually appeared.
+
 ### Obsidian: blank window on electron 43.8.3
 
 After the 2026-10-23 nixpkgs bump, Obsidian opened as an empty window:
