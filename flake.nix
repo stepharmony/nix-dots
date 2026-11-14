@@ -13,6 +13,10 @@
       url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    shojiwm = {
+      url = "github:bea4dev/ShojiWM";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     winpodx = {
       url = "github:kernalix7/winpodx";
       inputs.nixpkgs.follows = "nixpkgs";

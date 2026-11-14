@@ -250,7 +250,28 @@
         "import-tree": "import-tree",
         "millennium": "millennium",
         "nixpkgs": "nixpkgs_3",
+        "shojiwm": "shojiwm",
         "winpodx": "winpodx"
+      }
+    },
+    "shojiwm": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794580577,
+        "narHash": "sha256-fqKagYC3q7Z9FaCjAqkL24B/RCSET15uvF+OrQJwm98=",
+        "owner": "bea4dev",
+        "repo": "ShojiWM",
+        "rev": "8ef3fad4fffdb5925112cd0805d4fe320e26f4b5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bea4dev",
+        "repo": "ShojiWM",
+        "type": "github"
       }
     },
     "winpodx": {
