@@ -131,7 +131,8 @@ modmap:
     remap: *semimak_remap
 
   # Plain QWERTY for the apps listed above — identity restores for every key
-  # the graphite block touches. First match wins, so this must stay after the
+  # the graphite and semimak blocks touch (a key missing here falls through to
+  # the active layout). First match wins, so this must stay after the
   # own-layout blocks and before the layouts.
   - name: qwerty-for-games
     application:
@@ -161,6 +162,7 @@ modmap:
       KEY_S: KEY_S
       KEY_D: KEY_D
       KEY_F: KEY_F
+      KEY_G: KEY_G
       KEY_H: KEY_H
       KEY_J: KEY_J
       KEY_K: KEY_K
@@ -171,6 +173,8 @@ modmap:
       # Bottom row (Angle Mod)
       KEY_Z: KEY_Z
       KEY_X: KEY_X
+      KEY_C: KEY_C
+      KEY_V: KEY_V
       KEY_B: KEY_B
       KEY_N: KEY_N
       KEY_M: KEY_M
