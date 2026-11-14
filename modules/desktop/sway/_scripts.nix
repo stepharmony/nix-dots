@@ -106,6 +106,85 @@ let
     '';
   };
 
+  # sway-alttab daemon | step next|prev | commit — niri's Alt+Tab: hold Alt and
+  # tap Tab to walk through windows, most recently used first; letting go of
+  # Alt commits. Sway has no switcher, so the sway config's `alttab` mode does
+  # the holding (Alt release exits it) and this keeps the order:
+  #   daemon  watches focus events and keeps the most-recently-used list
+  #           (autostart, dies with sway);
+  #   step    the first step of a cycle freezes a snapshot of that list, so
+  #           the focus changes of the cycle itself don't reshuffle it;
+  #   commit  makes the chosen window the most recent and ends the cycle.
+  swayAlttab = pkgs.writeShellApplication {
+    name = "sway-alttab";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnugrep
+      jq
+    ];
+    text = ''
+      dir=''${XDG_RUNTIME_DIR:-/tmp}
+      mru=$dir/sway-alttab.mru
+      snap=$dir/sway-alttab.snap
+      cycle=$dir/sway-alttab.cycle
+
+      # ids of every window, scratchpad excluded
+      windows() {
+        swaymsg -t get_tree | jq -r '
+          [.nodes[] | select(.name != "__i3") | .. | objects
+           | select((.type == "con" or .type == "floating_con") and .pid != null and (.nodes | length) == 0)
+           | {id, focused}] | sort_by(.focused | not) | .[].id'
+      }
+
+      case ''${1:-} in
+        daemon)
+          windows >"$mru"
+          swaymsg -t subscribe -m '["window"]' | jq --unbuffered -r '
+            select(.change == "focus" or .change == "new" or .change == "close")
+            | "\(.change) \(.container.id)"' | while read -r change id; do
+            case $change in
+              focus)
+                [[ -e $cycle ]] && continue
+                { echo "$id"; grep -vx "$id" "$mru" || true; } >"$mru.tmp"
+                mv "$mru.tmp" "$mru"
+                ;;
+              new) grep -qx "$id" "$mru" || echo "$id" >>"$mru" ;;
+              close)
+                { grep -vx "$id" "$mru" || true; } >"$mru.tmp"
+                mv "$mru.tmp" "$mru"
+                ;;
+            esac
+          done
+          ;;
+        step)
+          if [[ ! -e $cycle ]]; then
+            # the list's order, limited to windows that still exist
+            grep -Fx -f <(windows) "$mru" >"$snap" || true
+            echo 0 >"$cycle"
+          fi
+          n=$(wc -l <"$snap")
+          ((n >= 2)) || exit 0
+          idx=$(<"$cycle")
+          if [[ ''${2:-next} == prev ]]; then idx=$(((idx - 1 + n) % n)); else idx=$(((idx + 1) % n)); fi
+          echo "$idx" >"$cycle"
+          swaymsg -q "[con_id=$(sed -n "$((idx + 1))p" "$snap")] focus" || true
+          ;;
+        commit)
+          [[ -e $cycle ]] || exit 0
+          chosen=$(sed -n "$(($(<"$cycle") + 1))p" "$snap")
+          # let the cycle's own focus events arrive (and be ignored) first
+          sleep 0.2
+          { echo "$chosen"; grep -vx "$chosen" "$snap" || true; } >"$mru"
+          rm -f "$cycle"
+          ;;
+        *)
+          echo "usage: sway-alttab daemon | step next|prev | commit" >&2
+          exit 1
+          ;;
+      esac
+    '';
+  };
+
   # sway-keys — niri's hotkey overlay (Mod+Shift+/): every bind of the
   # config, in rofi.
   swayKeys = pkgs.writeShellApplication {
@@ -131,6 +210,7 @@ in
 {
   environment.systemPackages = [
     swayWorkspace
+    swayAlttab
     swayPreset
     screenshotSway
     swayKeys
