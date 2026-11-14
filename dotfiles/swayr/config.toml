@@ -1,0 +1,6 @@
+# swayr — Alt+Tab for sway. Only the menu is configured (rofi, like the rest of
+# the session); everything else is the defaults. swayrd (autostart in
+# dotfiles/sway/config) tracks focus order; binds are in the same file.
+[menu]
+executable = "rofi"
+args = ["-dmenu", "-markup-rows", "-i", "-p", "{prompt}"]

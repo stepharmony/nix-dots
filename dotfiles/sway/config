@@ -111,6 +111,8 @@ bar {
 ### before sway starts (modules/desktop/sway/_core.nix).
 
 exec swayidle -w
+# Tracks focus order for Alt+Tab (swayr).
+exec swayrd
 exec polkit-agent
 exec sunsetr
 # Calendar popup behind the bar's clock and the notification daemon.
@@ -152,6 +154,11 @@ bindsym $mod+Mod1+r exec refresh-rate toggle
 # Sticky: the window floats and shows on every workspace of its output.
 bindsym $mod+p floating enable, sticky toggle
 bindsym $mod+Shift+n exec qs ipc -c notif call notifs toggle
+# Alt+Tab: back to the previously focused window (again: back); Alt+Shift+Tab:
+# pick any window from a list, most recent first (swayr, dotfiles/swayr).
+bindsym Mod1+Tab exec swayr switch-to-urgent-or-lru-window
+bindsym Mod1+Shift+Tab exec swayr switch-window
+
 # GPU Screen Recorder overlay (modules/gaming.nix).
 bindsym --no-repeat Mod1+z exec gsr-ui-cli toggle-show
 bindsym --locked $mod+Mod1+s exec pkill orca || exec orca

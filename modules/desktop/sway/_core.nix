@@ -40,7 +40,10 @@ in
         # Not the module's default extras (foot, wmenu, ...): the session stack
         # is already installed. i3status-rust feeds swaybar
         # (dotfiles/i3status-rust/config.toml).
-        extraPackages = [ pkgs.i3status-rust ];
+        extraPackages = [
+          pkgs.i3status-rust
+          pkgs.swayr # Alt+Tab (dotfiles/swayr)
+        ];
         # GTK and Qt apps follow the wallpaper palette, as under niri
         # (modules/desktop/session/_theming.nix). Exported before sway starts,
         # so everything it spawns inherits them.

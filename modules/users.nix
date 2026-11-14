@@ -36,6 +36,7 @@
           # Sway session: the same stack, with swaybar + i3status-rust as the bar
           "sway/config".source = ../dotfiles/sway/config;
           "i3status-rust/config.toml".source = ../dotfiles/i3status-rust/config.toml;
+          "swayr/config.toml".source = ../dotfiles/swayr/config.toml;
 
           # Qtile (x11 boot entry only) — upstream default config + Graphite edits
           "qtile/config.py".source = ../dotfiles/qtile/config.py;
