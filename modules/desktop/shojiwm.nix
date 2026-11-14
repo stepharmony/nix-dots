@@ -4,12 +4,12 @@
 # niri/sway sessions are untouched; its closure is built with every
 # generation, though (there is no binary cache for it).
 #
-# Pinned by flake.lock: `nix flake update shojiwm` moves it. There is no bar
-# yet — upstream's is a separate project (bea4dev/shoji-bar-4), which its
-# default config (~/.config/shojiwm) expects for the launcher, panels and
-# wallpaper. The default config binds Super+T (kitty) and Super+Q (close) but
-# nothing that quits the session. The first thing to measure is idle battery
-# draw (turbostat, as for the sway tuning).
+# Pinned by flake.lock: `nix flake update shojiwm` moves it. Upstream's shell
+# (bea4dev/shoji-bar-4) needs a long local Rust build, so the bar is waybar
+# (dotfiles/waybar/shojiwm.jsonc), started from the user's ShojiWM config.
+# That config (~/.config/shojiwm) is a copy of upstream's default, edited by hand;
+# it binds Super+T (kitty), Super+Q (close) and, as edited, Super+Shift+E
+# (shoji_wm --quit). Idle battery draw without a bar: no worse than sway.
 { inputs, ... }:
 
 {
@@ -17,13 +17,26 @@
     { username, ... }:
     {
       specialisation.shojiwm.configuration =
-        { config, ... }:
+        { config, pkgs, ... }:
         {
           imports = [ inputs.shojiwm.nixosModules.default ];
 
           environment.etc."specialisation".text = "shojiwm";
 
           programs.shojiwm.enable = true;
+
+          # For the ShojiWM config's Super+P region screenshot into satty.
+          environment.systemPackages = with pkgs; [
+            grim
+            slurp
+            satty
+          ];
+
+          # The bar: waybar (cached, light), not upstream's shell, which needs a
+          # long local build. The ShojiWM config starts it with this file
+          # (~/.config/shojiwm/src/index.tsx, a copy owned by the user).
+          hjem.users.${username}.xdg.config.files."waybar/shojiwm.jsonc".source =
+            ../../dotfiles/waybar/shojiwm.jsonc;
 
           # Not programs.shojiwm.initConfig: that runs from the activation
           # script, which the systemd initrd runs before /home is mounted, so
