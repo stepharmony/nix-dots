@@ -22,9 +22,6 @@ shared:
     # Windows with no app id, which xremap's wlroots client names <unknown>:
     # Bitwig's plugin (VST) windows, which the plugin host opens without one.
     - "<unknown>"
-    # The same windows under niri, whose bridge reports an empty name. Any other
-    # window with no class gets QWERTY too, as does an empty desktop.
-    - ""
   own_layout: &own_layout
     - /^steam_app_3450$/ # Typer Shark Deluxe
 
