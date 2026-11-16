@@ -33,6 +33,8 @@
             freetype
             stdenv.cc.cc.lib
             gperf
+            gcc # xelab compiles the simulation snapshot, wants /usr/bin/gcc
+            binutils
             gnumake
             unzip
             procps
