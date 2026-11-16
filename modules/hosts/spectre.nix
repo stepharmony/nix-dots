@@ -34,7 +34,6 @@
         flake.modules.nixos.winpodx
         flake.modules.nixos.virtualisation
         flake.modules.nixos.bluetooth
-        flake.modules.nixos.shojiwm-trial
       ];
 
       networking.hostName = "spectre";

@@ -1,3 +1,5 @@
+# ON HOLD: not imported by any host (re-enable with flake.modules.nixos.shojiwm-trial
+# in modules/hosts/spectre.nix). The flake input and ~/.config/shojiwm are kept.
 # ShojiWM trial (spectre only): a boot-menu entry next to the default one that
 # adds ShojiWM (github.com/bea4dev/ShojiWM, a Smithay compositor scripted in
 # TypeScript) as a ly session. A specialisation, so the base system and the
