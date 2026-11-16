@@ -50,6 +50,13 @@
         '';
         runScript = "bash";
       };
+
+      # `vivado [args]` from any shell: enters the env and sources the
+      # settings itself. Calls the binary by path so it can't find itself.
+      vivado = pkgs.writeShellScriptBin "vivado" ''
+        v=$HOME/Xilinx/2025.1/Vivado
+        exec ${xilinx-fhs}/bin/xilinx-fhs -c 'source "$1/settings64.sh" && shift && exec "$0/bin/vivado" "$@"' "$v" "$v" "$@"
+      '';
     in
     {
       environment.systemPackages = with pkgs; [
@@ -64,6 +71,7 @@
         uv # Python projects: uv installs its own Pythons (see nix-ld below)
         claude-code
         xilinx-fhs
+        vivado
         openfpgaloader # program the Nexys 4 DDR without launching Vivado
         usbutils # lsusb, to check the board's FT2232 shows up
       ];
