@@ -62,7 +62,6 @@
       # overlays/ pins packages ahead of nixpkgs (see overlays/README.md)
       nixpkgs.overlays = [
         (import ../overlays)
-        inputs.millennium.overlays.default
       ];
 
       nix.settings = {

@@ -19,7 +19,7 @@ composes its aspects in `modules/hosts/`. [hjem](https://hjem.feel-co.org/)
 manages `rykard`'s `$HOME`.
 
 ```
-flake.nix                  # inputs (nixpkgs, chaotic, disko, hjem, millennium, winpodx,
+flake.nix                  # inputs (nixpkgs, chaotic, disko, hjem, winpodx,
                            # flake-parts, import-tree)
                            # → mkFlake over import-tree ./modules
 TIPS.md                    # tips & tricks (store forensics, overlays workflow, maintenance)
@@ -38,9 +38,9 @@ modules/
   disk.nix                 # shared disko layout (ESP + btrfs subvolumes), hostDisk option
   pipewire.nix             # audio, always on
   bluetooth.nix            # bluetooth (spectre only)
-  gaming.nix  music.nix    # steam (+ millennium), launchers; bitwig (pinned) + skoll (from source), both via overlays/; reaper, musescore, mpv
+  gaming.nix  music.nix    # steam, launchers; bitwig (pinned) + skoll (from source), both via overlays/; reaper, musescore, mpv
   study.nix                # obsidian, typst/tectonic, zoom, anki; `tuvpn` (TUvpn CLI wrapper)
-  dev.nix  hdl.nix         # helix + C toolchain, opencode, claude-code; ghdl, gtkwave, vhdl_ls
+  dev.nix  hdl.nix         # helix + C toolchain, claude-code; ghdl, gtkwave, vhdl_ls
   winpodx.nix              # Windows apps as native windows (rootless Podman)
   hardware/nvidia.nix      # desktop GPU aspect
   hardware/intel.nix       # laptop iGPU aspect
