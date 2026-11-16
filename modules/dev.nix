@@ -40,8 +40,11 @@
           ];
         # The env's linker cache misses libtinfo (symlinks into the store);
         # Vivado's Tcl dlopen fails without /usr/lib64 on the path.
+        # Its Swing GUI stays a blank white window under niri's
+        # xwayland-satellite without the non-reparenting hint.
         profile = ''
           export LD_LIBRARY_PATH=/usr/lib64:/usr/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+          export _JAVA_AWT_WM_NONREPARENTING=1
         '';
         runScript = "bash";
       };
