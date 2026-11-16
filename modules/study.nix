@@ -35,7 +35,7 @@
         # renderer_init (web-frame.ts, "reading 'defineProperty'") and leaves a
         # blank window — Wayland and X11 alike; 43.7.11 and 42.11.18 both work.
         # Drop the override once nixpkgs ships a fixed electron 43 (TIPS.md).
-        (obsidian.override { electron = electron_42; })
+        (obsidian.override { electron = electron_44; })
         typst # 0.15.1 — typesetting without texlive
         tinymist # 0.15.2 — typst LSP; helix ships built-in typst support
         # and auto-starts tinymist from PATH (hx --health typst)
