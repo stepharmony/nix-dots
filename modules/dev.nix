@@ -63,6 +63,7 @@
         claude-code
         xilinx-fhs
         openfpgaloader # program the Nexys 4 DDR without launching Vivado
+        usbutils # lsusb, to check the board's FT2232 shows up
       ];
 
       # Nexys 4 DDR's FT2232H JTAG (FTDI 0403:6010, Digilent 1443) for
