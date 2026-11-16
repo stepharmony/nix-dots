@@ -692,8 +692,10 @@ binds {
     // which ensures niri always processes them, even when an inhibitor is active.
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
 
-    // The quit action will show a confirmation dialog to avoid accidental exits.
-    Mod+Shift+E { quit; }
+    // Power menu (rofi: lock / log out / suspend / reboot / shut down), as in
+    // sway and qtile. The quit action shows a confirmation dialog to avoid
+    // accidental exits.
+    Mod+Shift+E { spawn "power-menu"; }
     Ctrl+Alt+Delete { quit; }
 
     // Powers off the monitors. To turn them back on, do any input like
