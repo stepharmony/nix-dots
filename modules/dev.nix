@@ -20,7 +20,6 @@
             ncurses5
             zlib
             libxcrypt-legacy
-            libpng12
             gtk3
             glib
             libx11
@@ -52,7 +51,6 @@
         vscode # 1.142.0 — Microsoft's build (unfree, covered by the global
         # allowUnfree): the Marketplace and Microsoft-only extensions work
         uv # Python projects: uv installs its own Pythons (see nix-ld below)
-        opencode
         claude-code
         xilinx-fhs
         openfpgaloader # program the Nexys 4 DDR without launching Vivado
