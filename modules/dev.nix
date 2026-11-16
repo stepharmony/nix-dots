@@ -17,7 +17,8 @@
         name = "xilinx-fhs";
         targetPkgs =
           p: with p; [
-            ncurses5
+            ncurses5 # libtinfo.so.5
+            ncurses # libtinfo.so.6
             zlib
             libxcrypt-legacy
             gtk3
@@ -37,6 +38,11 @@
             procps
             lsb-release
           ];
+        # The env's linker cache misses libtinfo (symlinks into the store);
+        # Vivado's Tcl dlopen fails without /usr/lib64 on the path.
+        profile = ''
+          export LD_LIBRARY_PATH=/usr/lib64:/usr/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+        '';
         runScript = "bash";
       };
     in
