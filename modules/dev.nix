@@ -38,6 +38,7 @@
             gnumake
             unzip
             procps
+            util-linux # lscpu, which Vivado runs on its way out
             lsb-release
           ];
         # The env's linker cache misses libtinfo (symlinks into the store);
