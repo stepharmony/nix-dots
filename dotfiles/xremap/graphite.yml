@@ -101,8 +101,8 @@ shared:
     # Bottom row (Angle Mod) — / is identity
     KEY_Z: KEY_X
     KEY_X: KEY_B
-    KEY_C: KEY_J
-    KEY_V: KEY_M
+    KEY_C: KEY_M
+    KEY_V: KEY_J
     KEY_B: KEY_Q
     KEY_N: KEY_P
     KEY_M: KEY_C
