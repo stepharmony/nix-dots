@@ -136,6 +136,7 @@
         firefox
         helium # overlay: pkgs/helium (brave/brave-origin left nixpkgs)
         helium-update
+        floorp-update # overlay: pkgs/floorp (floorp-bin left nixpkgs)
         unrar
         google-chrome
         git

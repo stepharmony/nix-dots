@@ -15,6 +15,13 @@ final: prev: {
   helium = final.callPackage ../pkgs/helium/package.nix { };
   helium-update = final.callPackage ../pkgs/helium/update.nix { };
 
+  # Floorp — Firefox fork, dropped from nixpkgs 2026-12-04 (nixpkgs#594421).
+  # The upstream release tarball, kept under nixpkgs' old attribute names so
+  # modules don't change; floorp-update bumps it. See pkgs/floorp/.
+  floorp-bin-unwrapped = final.callPackage ../pkgs/floorp/package.nix { };
+  floorp-bin = final.wrapFirefox final.floorp-bin-unwrapped { pname = "floorp-bin"; };
+  floorp-update = final.callPackage ../pkgs/floorp/update.nix { };
+
   # Obel Mono — monospaced font, not in nixpkgs; variable TTFs vendored.
   obel-mono = final.callPackage ../pkgs/obel-mono/package.nix { };
 }
