@@ -132,6 +132,9 @@
             done
           '';
         })
+        # Vencord-based client: unlike Discord in a browser, its screenshare
+        # carries app/desktop audio on Linux (venmic). Native Wayland.
+        vesktop
         floorp-bin
         firefox
         helium # overlay: pkgs/helium (brave/brave-origin left nixpkgs)
