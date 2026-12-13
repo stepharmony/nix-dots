@@ -1,0 +1,122 @@
+# Colemak-DH for xremap, matching xkb's `us(colemak_dh)` key for key: the
+# bottom row is shifted one key left (Z X C V B N M → x c d v z k h), Caps
+# Lock stays Caps Lock. Positional: xremap rewrites physical keys before the
+# compositor, so xkb stays plain "us" everywhere.
+# The old Graphite + Semimak-JQX config is in dormant/graphite-semimak.yml.
+#
+# Key names: https://github.com/emberian/evdev/blob/1d020f11b283b0648427a2844b6b980f1a268221/src/scancodes.rs
+# KEY_ prefix optional, case-insensitive.
+
+# Apps that get plain QWERTY instead of Colemak-DH (games). xremap uses the
+# first matching definition, so the gated modmap below shadows the Colemak-DH
+# block. Grow this list per app: launch it, then
+#   journalctl --user -u xremap-bridge -f | grep "application:"
+# NOTE: anchors must live under `shared:` — xremap rejects unknown top-level fields.
+#
+# own_layout carves exceptions out of `games`: those apps keep Colemak-DH.
+# xremap ignores `not` when a block also has `only`, so this works by order
+# instead: the own_layout block comes before the QWERTY one and reuses the
+# layout table below through its anchor.
+shared:
+  games: &games
+    - /steam_app_/
+    - /umu_/
+    - com.bitwig.BitwigStudio # shortcuts are QWERTY-based, not a game
+    # Windows with no app id, which xremap's wlroots client names <unknown>:
+    # Bitwig's plugin (VST) windows, which the plugin host opens without one.
+    - "<unknown>"
+  own_layout: &own_layout
+    - /^steam_app_3450$/ # Typer Shark Deluxe
+
+  # Only the keys that move; Q W A G V and all punctuation keys are identity.
+  colemak_dh_remap: &colemak_dh_remap
+    # Top row
+    KEY_E: KEY_F
+    KEY_R: KEY_P
+    KEY_T: KEY_B
+    KEY_Y: KEY_J
+    KEY_U: KEY_L
+    KEY_I: KEY_U
+    KEY_O: KEY_Y
+    KEY_P: KEY_SEMICOLON
+
+    # Home row
+    KEY_S: KEY_R
+    KEY_D: KEY_S
+    KEY_F: KEY_T
+    KEY_H: KEY_M
+    KEY_J: KEY_N
+    KEY_K: KEY_E
+    KEY_L: KEY_I
+    KEY_SEMICOLON: KEY_O
+
+    # Bottom row (shifted left, as xkb's colemak_dh)
+    KEY_Z: KEY_X
+    KEY_X: KEY_C
+    KEY_C: KEY_D
+    KEY_B: KEY_Z
+    KEY_N: KEY_K
+    KEY_M: KEY_H
+
+modmap:
+  # Games that keep Colemak-DH, see own_layout above. Must stay before the
+  # QWERTY block.
+  - name: own-layout-colemak-dh
+    mode: ["default"]
+    application:
+      only: *own_layout
+    remap: *colemak_dh_remap
+
+  # Plain QWERTY for the apps listed above — identity restores for every key
+  # the Colemak-DH block touches (a key missing here falls through to the
+  # layout). First match wins, so this must stay after the own-layout block
+  # and before the layout.
+  - name: qwerty-for-games
+    application:
+      only: *games
+    remap:
+      KEY_E: KEY_E
+      KEY_R: KEY_R
+      KEY_T: KEY_T
+      KEY_Y: KEY_Y
+      KEY_U: KEY_U
+      KEY_I: KEY_I
+      KEY_O: KEY_O
+      KEY_P: KEY_P
+      KEY_S: KEY_S
+      KEY_D: KEY_D
+      KEY_F: KEY_F
+      KEY_H: KEY_H
+      KEY_J: KEY_J
+      KEY_K: KEY_K
+      KEY_L: KEY_L
+      KEY_SEMICOLON: KEY_SEMICOLON
+      KEY_Z: KEY_Z
+      KEY_X: KEY_X
+      KEY_C: KEY_C
+      KEY_B: KEY_B
+      KEY_N: KEY_N
+      KEY_M: KEY_M
+
+  - name: colemak-dh
+    # Mode-gated: active only in the default (Colemak-DH) mode. Alt+Esc flips
+    # the daemon to the `qwerty` mode, where this block is skipped and keys
+    # pass through — no identity restore needed. Resets on reboot/restart.
+    mode: ["default"]
+    remap: *colemak_dh_remap
+
+keymap:
+  # Global layout toggle (Alt+Esc) — xremap's native set_mode, in-process,
+  # no external commands. Two mode-scoped entries: only the one matching the
+  # current mode is active, so the chord can never get stuck. Swallowed at
+  # evdev level, so no DE window-cycle binding can collide. Works in every
+  # session and on TTYs (the daemon is system-wide).
+  - name: to-qwerty
+    mode: ["default"]
+    remap:
+      Alt-KEY_ESC: { set_mode: qwerty }
+
+  - name: to-colemak-dh
+    mode: ["qwerty"]
+    remap:
+      Alt-KEY_ESC: { set_mode: default }

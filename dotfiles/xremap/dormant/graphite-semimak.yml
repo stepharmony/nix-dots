@@ -2,7 +2,8 @@
 # Graphite + Semimak-JQX config (with the Alt+Esc QWERTY toggle, the games /
 # own_layout carve-outs and Graphite punctuation) as of 2026-12-14, when
 # daily typing moved to Colemak-DH (ANSI). To bring it back, copy it over
-# dotfiles/xremap/graphite.yml, the file modules/xremap.nix reads.
+# dotfiles/xremap/colemak-dh.yml (the file modules/xremap.nix reads),
+# and dormant/IDEAS.md back to dotfiles/xremap/.
 #
 # Graphite layout for xremap (converted from the dormant dotfiles/keyd/graphite.conf).
 # Applied inside the graphical session only — TTYs and the ly greeter stay QWERTY.

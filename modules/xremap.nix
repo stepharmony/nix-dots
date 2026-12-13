@@ -1,4 +1,4 @@
-# xremap — Graphite key remapping, official multi-DE architecture:
+# xremap — Colemak-DH key remapping, official multi-DE architecture:
 #
 #   systemd.services.xremap       (system, dedicated `xremap` user)
 #     socket-variant daemon doing the actual remapping (evdev → uinput)
@@ -9,10 +9,10 @@
 #     binary variant must match the running DE — picked at start.
 #
 # Replaces the old user-service setup; TTYs and the ly greeter stay QWERTY.
-# Config: dotfiles/xremap/graphite.yml (the old keyd/kanata experiments live
-# in git history). Alt+Esc toggles Graphite/QWERTY via xremap's native
-# set_mode — config-internal, works in every DE and on TTYs; every boot
-# re-seeds Graphite (mode state lives only in the daemon).
+# Config: dotfiles/xremap/colemak-dh.yml (Graphite/Semimak in dormant/, the old
+# keyd/kanata experiments in git history). Alt+Esc toggles Colemak-DH/QWERTY
+# via xremap's native set_mode — config-internal, works in every DE and on
+# TTYs; every boot re-seeds Colemak-DH (mode state lives only in the daemon).
 { flake, ... }:
 
 {
@@ -72,7 +72,7 @@
         exec sleep infinity
       '';
 
-      configFile = builtins.readFile ../dotfiles/xremap/graphite.yml;
+      configFile = builtins.readFile ../dotfiles/xremap/colemak-dh.yml;
     in
     {
       hardware.uinput.enable = true;
@@ -98,10 +98,10 @@
       # The desktop user only needs socket access — no device access.
       users.users.${username}.extraGroups = [ "xremap-${username}" ];
 
-      environment.etc."xremap/config.yml".source = ../dotfiles/xremap/graphite.yml;
+      environment.etc."xremap/config.yml".source = ../dotfiles/xremap/colemak-dh.yml;
 
       systemd.services.xremap = {
-        description = "xremap key remapper (Graphite layout)";
+        description = "xremap key remapper (Colemak-DH layout)";
         documentation = [ "https://github.com/xremap/xremap/blob/master/doc/running_as_system_service.md" ];
         wantedBy = [ "multi-user.target" ];
         after = [ "systemd-udevd.service" ];

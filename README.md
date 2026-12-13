@@ -46,7 +46,7 @@ modules/
   hardware/intel.nix       # laptop iGPU aspect
   hardware/laptop.nix      # laptop power (spectre): auto-cpufreq + thermald,
                            # `power-mode`, `battery-cap`, `refresh-rate`
-  xremap.nix               # Graphite remapping (system daemon + per-session bridge)
+  xremap.nix               # Colemak-DH remapping (system daemon + per-session bridge)
   desktop.nix              # ly display manager + Oxygen cursor/icons (both hosts)
   desktop/session.nix      # tiling-session stack (niri; qtile shares the apps):
                            # waybar, rofi, mako, swaylock/swayidle, utils, nm-applet,
@@ -194,7 +194,7 @@ passwd rykard
 exit
 ```
 
-Why here: inside the graphical session xremap remaps to Graphite, but the
+Why here: inside the graphical session xremap remaps to Colemak-DH, but the
 console TTYs and the ly greeter stay **QWERTY** — xremap only runs inside a
 logged-in session. Setting the password in the ISO means never having to type
 it blind on a TTY, and the QWERTY TTYs match plain muscle memory anyway.
@@ -238,7 +238,7 @@ reboot
 - [ ] Time sync + timezone: `timedatectl` (NTP service should show chronyd; on spectre the
       timezone is managed by automatic-timezoned, see `systemctl status automatic-timezoned`)
 - [ ] Weekly TRIM timer: `systemctl status fstrim.timer`
-- [ ] xremap active with the Graphite layout: `systemctl status xremap` (system daemon)
+- [ ] xremap active with the Colemak-DH layout: `systemctl status xremap` (system daemon)
       and `systemctl --user status xremap-bridge` (session bridge; TTYs and ly stay
       QWERTY by design)
 - [ ] ly greeter defaults to Niri —

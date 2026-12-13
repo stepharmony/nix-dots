@@ -253,7 +253,7 @@ journalctl -u auto-cpufreq -b | grep -c busy   # should be 0
 `power-mode` and `battery-cap` write sysfs through one root helper
 (`laptop-sysfs`, fixed arguments only) with a NOPASSWD sudo rule.
 
-### xremap (Graphite layout, graphical session only)
+### xremap (Colemak-DH layout, graphical session only)
 
 Two units, official multi-DE architecture:
 
@@ -268,41 +268,39 @@ If either fails, keys pass through unremapped (QWERTY) — nothing breaks.
 Heads-up from the first activation: adding groups to an already-running
 session requires a **full reboot**, not just re-login.
 
-### Graphite ⇄ QWERTY toggle (Alt+Esc)
+### Colemak-DH ⇄ QWERTY toggle (Alt+Esc)
 
-`Alt+Esc` flips the whole machine between Graphite and QWERTY via xremap's
+`Alt+Esc` flips the whole machine between Colemak-DH and QWERTY via xremap's
 native `set_mode` (two mode-scoped keymap blocks in
-`dotfiles/xremap/graphite.yml`). It executes in-process — instant, no
+`dotfiles/xremap/colemak-dh.yml`). It executes in-process — instant, no
 daemon restart — and because the daemon is system-wide it works in every
 graphical session **and on TTYs**. Games-to-QWERTY stays app-gated
-independently: in QWERTY mode everything is QWERTY anyway, and the graphite
-punctuation remaps sleep with the rest.
+independently: in QWERTY mode everything is QWERTY anyway.
 
-- Semimak-JQX (JQC with b and j swapped; Graphite punctuation, two vowel
-  columns swapped, Angle Mod) is a
-  third mode: `Alt+Shift+Esc` flips Graphite or QWERTY → Semimak, and
-  Semimak → Graphite. `Alt+Esc` from Semimak goes to QWERTY. Window-manager
-  binds see the layout's letters, so letter binds (Mod+T and the like) move
-  to different physical keys in this mode.
-- Reset: every boot / daemon restart re-seeds Graphite (mode state lives
+- The layout matches xkb's `us(colemak_dh)` key for key (bottom row shifted
+  left, Caps Lock stays Caps Lock), but done in xremap so xkb stays plain
+  `us`: no niri/sway `xkb` block, and games keep real QWERTY.
+- Window-manager binds see the layout's letters, so letter binds (Mod+T
+  and the like) sit on different physical keys than on QWERTY.
+- Reset: every boot / daemon restart re-seeds Colemak-DH (mode state lives
   only in the daemon) — a friend's session can't outlive a reboot.
 - Chord customization: change `Alt-KEY_ESC` in **both** `to-qwerty` and
-  `to-graphite` blocks. The chord is swallowed at evdev level, so no DE
+  `to-colemak-dh` blocks. The chord is swallowed at evdev level, so no DE
   window-cycle binding can collide with it.
 - Upstream quirk (why the toggle is `set_mode`, not a script): in the
   socket-variant daemon, the `launch` action matches but the queued command
   is never executed. Traced with `RUST_LOG=debug` (2026-09-05) — worth
   filing against https://github.com/xremap/xremap/issues.
-- Future layout work (adaptive swaps, SFB fixes) is sketched in
-  `dotfiles/xremap/IDEAS.md` — feasible with xremap's nested remaps whenever
-  Graphite's actual weaknesses are known.
+- Graphite and Semimak-JQX (with Graphite punctuation and an Alt+Shift+Esc
+  mode switch) were the layouts until 2026-12-14. The full config and the
+  adaptive-swap notes are in `dotfiles/xremap/dormant/`.
 
 ### Remap specific apps (games) to QWERTY
 
-Already wired in `dotfiles/xremap/graphite.yml`: a `shared: games: &games`
-list, an app-gated QWERTY identity modmap (first block — xremap uses the first
-matching definition), and the shifted-punctuation keymap excluded via
-`not: *games`. Making another app QWERTY is a four-step loop:
+Already wired in `dotfiles/xremap/colemak-dh.yml`: a `shared: games: &games`
+list and an app-gated QWERTY identity modmap (xremap uses the first matching
+definition, so it sits before the layout block). Making another app QWERTY
+is a four-step loop:
 
 **1. Detect** — tail the live log, focus the app you care about, read the
 `application:` line (the `window:` line above it is the title, the class is what you match on):
@@ -319,14 +317,14 @@ journalctl --user -u xremap-bridge -f | grep "application:"
 |---|---|---|
 | `steam_app_1802710` | add (already covered) | Steam game window |
 | `steam_app_default` | add (already covered) | umu/faugus game with unset `GAMEID` — the regex catches it too |
-| `steam` | **don't** | the Steam client itself — you type in it, keep Graphite |
+| `steam` | **don't** | the Steam client itself — you type in it, keep Colemak-DH |
 | `faugus-launcher` | **don't** | launcher GUI, same reasoning |
 | `zenity` | **don't blanket-add** | generic dialog toolkit; protonfixes uses it but so does half the desktop |
 | `steam_proton` | **don't** (yet) | empty-caption launch-transition shells, nothing to type |
 
 Rule of thumb: revert *game windows*, keep *anything you read or type in*.
 
-**3. Add** — exact names or `/regex/` in `dotfiles/xremap/graphite.yml`:
+**3. Add** — exact names or `/regex/` in `dotfiles/xremap/colemak-dh.yml`:
 
 ```yaml
 shared:
@@ -339,10 +337,10 @@ shared:
 (YAML anchors must live under `shared:` — xremap rejects unknown top-level
 fields.)
 
-To keep one game that the wildcard catches on Graphite (or Semimak), add its
+To keep one game that the wildcard catches on Colemak-DH, add its
 class to `own_layout` in the same `shared:` block instead, as a `/^...$/`
 regex so `steam_app_3450` can't also match `steam_app_34500`. Those apps get
-the active layout through the `own-layout-*` blocks, which sit before the
+Colemak-DH through the `own-layout-colemak-dh` block, which sits before the
 QWERTY one (xremap ignores `not` when a block also has `only`, so exceptions
 have to work by order).
 

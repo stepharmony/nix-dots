@@ -3,7 +3,7 @@
 // Local changes are marked "nix-dots:". Deployed by hjem to
 // ~/.config/niri/config.kdl; niri live-reloads and validates on save.
 //
-// nix-dots: xremap remaps below the compositor, so binds see *Graphite*
+// nix-dots: xremap remaps below the compositor, so binds see *Colemak-DH*
 // letters. Mnemonic letter binds (T = terminal, Q = close, …) are kept;
 // the positional vim-style H/J/K/L and U/I variants are removed — the
 // arrow and Page_Up/Page_Down variants below do the same things.
