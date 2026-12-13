@@ -58,6 +58,31 @@
         v=$HOME/Xilinx/2025.1/Vivado
         exec ${xilinx-fhs}/bin/xilinx-fhs -c 'source "$1/settings64.sh" && shift && exec "$0/bin/vivado" "$@"' "$v" "$v" "$@"
       '';
+
+      # Quartus Prime Lite pinned to 22.1std.2 (nixpkgs ships 25.1std): the
+      # course's pre-compiled dbg_core.qxp partition only imports into the
+      # version that produced it. nixpkgs' derivation with the version and
+      # hashes swapped, Cyclone IV only (EP4CE115), no Questa (GHDL covers
+      # simulation). Gives quartus, quartus_sh, quartus_pgm, … on PATH.
+      quartusDevices = [ "Cyclone IV" ];
+      quartus = pkgs.quartus-prime-lite.override {
+        withQuesta = false;
+        supportedDevices = quartusDevices;
+        unwrapped =
+          (pkgs.callPackage (pkgs.path + "/pkgs/by-name/qu/quartus-prime-lite/quartus.nix") {
+            variant = "lite";
+            withQuesta = false;
+            supportedDevices = quartusDevices;
+          }).overrideAttrs
+            (old: {
+              passthru = old.passthru // {
+                version' = "22.1std.2.922";
+                components.cyclone = "sha256-dvqRFakgWjsAAztGxIydIztzQnq4bRGRzc0GnGQZLDY=";
+                installers."QuartusLiteSetup-22.1std.2.922-linux.run" =
+                  "sha256-gxo8y1umP/mt3aKbrRl5WjwTH4/8/p2tNzYUtq4gHR0=";
+              };
+            });
+      };
     in
     {
       environment.systemPackages = with pkgs; [
@@ -74,6 +99,7 @@
         xilinx-fhs
         vivado
         openfpgaloader # program the Nexys 4 DDR without launching Vivado
+        quartus # 22.1std.2 Lite, Cyclone IV E (see above)
         usbutils # lsusb, to check the board's FT2232 shows up
       ];
 
