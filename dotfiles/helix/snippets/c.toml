@@ -1,0 +1,109 @@
+# C snippets for helix, served by simple-completion-language-server
+# (see ../languages.toml). LSP snippet syntax: $1 / ${1:default} are
+# tabstops in order, $0 the final cursor. Add more [[snippets]] freely;
+# reload with :lsp-restart.
+
+# --- Doxygen ---------------------------------------------------------
+
+[[snippets]]
+prefix = "dox"
+scope = ["c"]
+description = "Doxygen: function block"
+body = """
+/**
+ * @brief ${1:Summary.}
+ *
+ * @param ${2:name} ${3:Description.}
+ * @return ${4:Description.}
+ */"""
+
+[[snippets]]
+prefix = "doxv"
+scope = ["c"]
+description = "Doxygen: void function block (no @return)"
+body = """
+/**
+ * @brief ${1:Summary.}
+ *
+ * @param ${2:name} ${3:Description.}
+ */"""
+
+[[snippets]]
+prefix = "doxb"
+scope = ["c"]
+description = "Doxygen: one-line brief"
+body = "/** @brief ${1:Summary.} */"
+
+[[snippets]]
+prefix = "doxp"
+scope = ["c"]
+description = "Doxygen: extra @param line (inside a block)"
+body = " * @param${1:[in]} ${2:name} ${3:Description.}"
+
+[[snippets]]
+prefix = "doxr"
+scope = ["c"]
+description = "Doxygen: @return line (inside a block)"
+body = " * @return ${1:Description.}"
+
+[[snippets]]
+prefix = "doxfile"
+scope = ["c"]
+description = "Doxygen: file header"
+body = """
+/**
+ * @file ${1:name.c}
+ * @brief ${2:Summary.}
+ *
+ * ${0:Details.}
+ */"""
+
+[[snippets]]
+prefix = "doxs"
+scope = ["c"]
+description = "Doxygen: documented struct"
+body = """
+/** @brief ${1:Summary.} */
+struct ${2:name} {
+\t${3:int} ${4:field}; /**< ${5:Description.} */$0
+};"""
+
+[[snippets]]
+prefix = "doxm"
+scope = ["c"]
+description = "Doxygen: trailing member comment"
+body = "/**< ${1:Description.} */"
+
+# --- C staples -------------------------------------------------------
+
+[[snippets]]
+prefix = "guard"
+scope = ["c"]
+description = "Include guard"
+body = """
+#ifndef ${1:NAME_H}
+#define $1
+
+$0
+
+#endif /* $1 */"""
+
+[[snippets]]
+prefix = "main"
+scope = ["c"]
+description = "main with argc/argv"
+body = """
+int main(int argc, char *argv[])
+{
+\t$0
+\treturn 0;
+}"""
+
+[[snippets]]
+prefix = "fori"
+scope = ["c"]
+description = "for loop over an index"
+body = """
+for (${1:size_t} ${2:i} = 0; $2 < ${3:n}; $2++) {
+\t$0
+}"""

@@ -45,6 +45,8 @@
           "kitty/kitty.conf".source = ../dotfiles/kitty/kitty.conf;
           "zathura/zathurarc".source = ../dotfiles/zathura/zathurarc;
           "helix/config.toml".source = ../dotfiles/helix/config.toml;
+          "helix/languages.toml".source = ../dotfiles/helix/languages.toml;
+          "helix/snippets/c.toml".source = ../dotfiles/helix/snippets/c.toml;
           "niri-mimeapps.list".source = ../dotfiles/xdg/tiling-mimeapps.list;
           "sway-mimeapps.list".source = ../dotfiles/xdg/tiling-mimeapps.list;
           "qtile-mimeapps.list".source = ../dotfiles/xdg/tiling-mimeapps.list;

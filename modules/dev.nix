@@ -88,6 +88,7 @@
       environment.systemPackages = with pkgs; [
         helix # 25.07.1
         clang-tools # 21.1.8 — clangd (LSP), the recognizer
+        simple-completion-language-server # helix snippets (dotfiles/helix/snippets)
         lldb # lldb-dap — helix's default C debug adapter
         gdb # alternative debugger, CLI workflow
         gcc # 15.3.0 — full C23 (-std=c23); C99/C11 of course

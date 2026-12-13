@@ -1,0 +1,22 @@
+# helix — deployed by hjem to ~/.config/helix/languages.toml.
+# Merged over helix's built-in languages.toml; only overrides live here.
+# Reference: https://docs.helix-editor.com/languages.html
+
+# Snippets: simple-completion-language-server (dev.nix) serves the
+# ~/.config/helix/snippets/*.toml files as LSP completions, next to
+# clangd's. Type the prefix, accept it, Tab / S-Tab walk the $1, $2, …
+# tabstops; $0 is where the cursor ends up.
+[language-server.scls]
+command = "simple-completion-language-server"
+
+[language-server.scls.config]
+feature_snippets = true
+snippets_first = true # snippets above clangd's items when both match
+feature_words = false # no buffer-word completions, clangd covers it
+feature_paths = false
+feature_unicode_input = false
+feature_citations = false
+
+[[language]]
+name = "c" # .c and .h
+language-servers = ["clangd", "scls"]
