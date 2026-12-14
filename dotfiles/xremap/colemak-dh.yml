@@ -1,7 +1,8 @@
-# Colemak-DH for xremap, matching xkb's `us(colemak_dh)` key for key: the
-# bottom row is shifted one key left (Z X C V B N M → x c d v z k h), Caps
-# Lock stays Caps Lock. Positional: xremap rewrites physical keys before the
-# compositor, so xkb stays plain "us" everywhere.
+# Colemak-DH for xremap, the letters matching xkb's `us(colemak_dh)` key for
+# key: the bottom row is shifted one key left (Z X C V B N M → x c d v z k h).
+# Caps Lock is Backspace, as in Graphite and Semimak before. Positional:
+# xremap rewrites physical keys before the compositor, so xkb stays plain
+# "us" everywhere.
 # The old Graphite + Semimak-JQX config is in dormant/graphite-semimak.yml.
 #
 # Key names: https://github.com/emberian/evdev/blob/1d020f11b283b0648427a2844b6b980f1a268221/src/scancodes.rs
@@ -28,7 +29,7 @@ shared:
   own_layout: &own_layout
     - /^steam_app_3450$/ # Typer Shark Deluxe
 
-  # Only the keys that move; Q W A G V and all punctuation keys are identity.
+  # Only the keys that move; Q W A G V and the punctuation keys are identity.
   colemak_dh_remap: &colemak_dh_remap
     # Top row
     KEY_E: KEY_F
@@ -40,7 +41,8 @@ shared:
     KEY_O: KEY_Y
     KEY_P: KEY_SEMICOLON
 
-    # Home row
+    # Home row (capslock = backspace)
+    KEY_CAPSLOCK: KEY_BACKSPACE
     KEY_S: KEY_R
     KEY_D: KEY_S
     KEY_F: KEY_T
@@ -83,6 +85,7 @@ modmap:
       KEY_I: KEY_I
       KEY_O: KEY_O
       KEY_P: KEY_P
+      KEY_CAPSLOCK: KEY_CAPSLOCK # games get a real Caps Lock
       KEY_S: KEY_S
       KEY_D: KEY_D
       KEY_F: KEY_F

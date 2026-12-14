@@ -278,7 +278,7 @@ graphical session **and on TTYs**. Games-to-QWERTY stays app-gated
 independently: in QWERTY mode everything is QWERTY anyway.
 
 - The layout matches xkb's `us(colemak_dh)` key for key (bottom row shifted
-  left, Caps Lock stays Caps Lock), but done in xremap so xkb stays plain
+  left), with Caps Lock as Backspace, done in xremap so xkb stays plain
   `us`: no niri/sway `xkb` block, and games keep real QWERTY.
 - Window-manager binds see the layout's letters, so letter binds (Mod+T
   and the like) sit on different physical keys than on QWERTY.
