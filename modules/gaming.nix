@@ -20,6 +20,7 @@
 
       environment.systemPackages = with pkgs; [
         prismlauncher
+        lunar-client # unfree AppImage; not on cache.nixos.org, the local build only wraps it
         protonplus
         faugus-launcher
         gpu-screen-recorder
