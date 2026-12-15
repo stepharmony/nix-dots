@@ -21,6 +21,8 @@
       environment.systemPackages = with pkgs; [
         prismlauncher
         lunar-client # unfree AppImage; not on cache.nixos.org, the local build only wraps it
+        oneclient # overlay: pkgs/oneclient (upstream AppImage, not in nixpkgs)
+        oneclient-update
         protonplus
         faugus-launcher
         gpu-screen-recorder

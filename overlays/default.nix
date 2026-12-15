@@ -22,6 +22,12 @@ final: prev: {
   floorp-bin = final.wrapFirefox final.floorp-bin-unwrapped { pname = "floorp-bin"; };
   floorp-update = final.callPackage ../pkgs/floorp/update.nix { };
 
+  # OneClient — Polyfrost's Minecraft launcher, not in nixpkgs (#545530 is a
+  # from-source build, stalled at 2.9.0). The upstream AppImage, wrapped;
+  # oneclient-update bumps it. See pkgs/oneclient/.
+  oneclient = final.callPackage ../pkgs/oneclient/package.nix { };
+  oneclient-update = final.callPackage ../pkgs/oneclient/update.nix { };
+
   # Obel Mono — monospaced font, not in nixpkgs; variable TTFs vendored.
   obel-mono = final.callPackage ../pkgs/obel-mono/package.nix { };
 }
