@@ -135,6 +135,10 @@
         # Vencord-based client: unlike Discord in a browser, its screenshare
         # carries app/desktop audio on Linux (venmic). Native Wayland.
         vesktop
+        # Discord's native Rust client (Nitro early access), trial; overlay
+        # pkgs/discord-phoenix until nixpkgs#600743 lands. No Vencord here.
+        discord-phoenix
+        discord-phoenix-update
         floorp-bin
         firefox
         helium # overlay: pkgs/helium (brave/brave-origin left nixpkgs)

@@ -28,6 +28,12 @@ final: prev: {
   oneclient = final.callPackage ../pkgs/oneclient/package.nix { };
   oneclient-update = final.callPackage ../pkgs/oneclient/update.nix { };
 
+  # Discord Phoenix — Discord's native Rust client, not in nixpkgs yet
+  # (#600743, open). That PR's package cut down to stable/x86_64-linux;
+  # discord-phoenix-update bumps it. See pkgs/discord-phoenix/.
+  discord-phoenix = final.callPackage ../pkgs/discord-phoenix/package.nix { };
+  discord-phoenix-update = final.callPackage ../pkgs/discord-phoenix/update.nix { };
+
   # Obel Mono — monospaced font, not in nixpkgs; variable TTFs vendored.
   obel-mono = final.callPackage ../pkgs/obel-mono/package.nix { };
 }
