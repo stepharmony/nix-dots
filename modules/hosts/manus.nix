@@ -52,6 +52,18 @@
       time.timeZone = lib.mkDefault "Europe/Bucharest";
       services.automatic-timezoned.enable = true;
 
+      # manus is wired-only, so geoclue's wifi source has nothing to scan and
+      # automatic-timezoned never gets a location (the clock sat at UTC). Turn
+      # on geoclue's IP source (BeaconDB's GeoIP fallback, city-level accuracy
+      # is plenty for a timezone). The NixOS module can't express [ip], so
+      # use a conf.d drop-in, which geoclue >= 2.7 merges over geoclue.conf.
+      environment.etc."geoclue/conf.d/90-ip.conf".text = ''
+        [ip]
+        enable=true
+        method=ichnaea
+        url=https://api.beacondb.net/v1/geolocate
+      '';
+
       # Latest kernel, matched with the latest NVIDIA open kernel module.
       boot.kernelPackages = pkgs.linuxPackages_latest;
 
