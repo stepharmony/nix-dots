@@ -125,10 +125,10 @@ input {
     position x=1280 y=0
 }
 
-// nix-dots: manus's 27" 1080p gaming panel at its exact EDID refresh rate.
+// nix-dots: manus's 27" 1440p panel at its native 180 Hz.
 // Inert on spectre (no DP-3 there).
 output "DP-3" {
-    mode "1920x1080@239.964"
+    mode "2560x1440@180.000"
 }
 
 // Settings that influence how windows are positioned and sized.
