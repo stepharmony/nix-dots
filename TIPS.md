@@ -544,5 +544,5 @@ If the vault renders, drop the override.
 
 ```bash
 nix search nixpkgs <name>          # search packages
-nix eval nixpkgs#floorp-bin.version # check a package's version in your pinned nixpkgs
+nix eval nixpkgs#firefox.version    # check a package's version in your pinned nixpkgs
 ```

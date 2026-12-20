@@ -16,6 +16,13 @@
       url = "github:bea4dev/ShojiWM";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Floorp's official flake (nixpkgs dropped floorp-bin, nixpkgs#594421):
+    # the upstream tarball, wrapped; their CI bumps it, so Floorp updates
+    # arrive with `nix flake update`. Old in-repo package: pkgs/dormant/floorp.
+    floorp = {
+      url = "github:Floorp-Projects/Floorp-Nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     winpodx = {
       url = "github:kernalix7/winpodx";
       inputs.nixpkgs.follows = "nixpkgs";

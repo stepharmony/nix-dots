@@ -1,3 +1,4 @@
+# DORMANT — see package.nix. Paths below assume pkgs/floorp/ (re-enabled).
 # floorp-update — moves pkgs/floorp/source.json to the newest Floorp release,
 # taking the tarball's sha256 from GitHub's asset digest. Nothing else in the
 # flake moves; `nh os switch` afterwards to install it.

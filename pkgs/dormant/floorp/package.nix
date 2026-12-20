@@ -1,3 +1,14 @@
+# DORMANT — our Floorp package, carried from nixpkgs' floorp-bin-unwrapped.
+# Retired 2026-12-20: Floorp now ships an official flake
+# (github:Floorp-Projects/Floorp-Nix, a flake input) that wraps the same
+# upstream tarball and is bumped by their CI. Not built, not imported; kept as
+# a template for packaging a binary Firefox fork. To re-enable: move back to
+# pkgs/floorp/, add the overlay lines back to overlays/default.nix
+#   floorp-bin-unwrapped = final.callPackage ../pkgs/floorp/package.nix { };
+#   floorp-bin = final.wrapFirefox final.floorp-bin-unwrapped { pname = "floorp-bin"; };
+#   floorp-update = final.callPackage ../pkgs/floorp/update.nix { };
+# and put floorp-bin + floorp-update back in modules/common.nix.
+#
 # Floorp — Firefox fork (https://floorp.app/). nixpkgs dropped floorp-bin on
 # 2026-12-04 (nixpkgs#594421: no committer maintaining a security-critical
 # browser, updates lagging), so this is its derivation carried here, x86_64

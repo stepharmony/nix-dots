@@ -139,11 +139,10 @@
         # pkgs/discord-phoenix until nixpkgs#600743 lands. No Vencord here.
         discord-phoenix
         discord-phoenix-update
-        floorp-bin
+        inputs.floorp.packages.${pkgs.stdenv.hostPlatform.system}.default # flake input (Floorp-Nix)
         firefox
         helium # overlay: pkgs/helium (brave/brave-origin left nixpkgs)
         helium-update
-        floorp-update # overlay: pkgs/floorp (floorp-bin left nixpkgs)
         unrar
         google-chrome
         git
