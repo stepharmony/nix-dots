@@ -8,6 +8,7 @@
       flake,
       pkgs,
       username,
+      lib,
       ...
     }:
     {
@@ -46,8 +47,10 @@
       # are [a-zA-Z0-9:_\.-]).
       system.nixos.label = "NixOS-manus";
 
-      # Set your time zone.
-      time.timeZone = "Europe/Bucharest";
+      # Timezone default until automatic-timezoned overrides it via geoclue2
+      # (same as spectre).
+      time.timeZone = lib.mkDefault "Europe/Bucharest";
+      services.automatic-timezoned.enable = true;
 
       # Latest kernel, matched with the latest NVIDIA open kernel module.
       boot.kernelPackages = pkgs.linuxPackages_latest;
