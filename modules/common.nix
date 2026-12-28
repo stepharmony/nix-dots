@@ -6,6 +6,8 @@
   flake.modules.nixos.common =
     { username, pkgs, ... }:
     {
+      imports = [ flake.modules.nixos.substitute-guard ];
+
       # Bootloader.
       boot.loader = {
         efi.canTouchEfiVariables = true;

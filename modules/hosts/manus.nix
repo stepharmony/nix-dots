@@ -9,13 +9,14 @@
       pkgs,
       username,
       lib,
+      config,
       ...
     }:
     {
       imports = [
-        # Chaotic Nyx: wires the cachyos overlay + cache. Nothing consumes it
-        # yet — kept for the planned endgame (cachyos kernel + nvidia_cachyos,
-        # see TIPS.md "What will download vs. what will compile").
+        # Chaotic Nyx: wires the cachyos overlay + cache; provides the
+        # cachyos kernel below (see TIPS.md "What will download vs. what
+        # will compile").
         inputs.chaotic.nixosModules.default
 
         flake.modules.nixos.common
@@ -64,8 +65,18 @@
         url=https://api.beacondb.net/v1/geolocate
       '';
 
-      # Latest kernel, matched with the latest NVIDIA open kernel module.
-      boot.kernelPackages = pkgs.linuxPackages_latest;
+      # CachyOS kernel from Chaotic Nyx; nvidia.nix's
+      # `config.boot.kernelPackages.nvidiaPackages.latest` then resolves to
+      # Chaotic's prebuilt open module, so both substitute instead of compiling.
+      boot.kernelPackages = pkgs.linuxPackages_cachyos;
+
+      # nh refuses to build manus if any of these would compile instead of
+      # downloading (modules/substitute-guard.nix).
+      substituteOnly = [
+        config.boot.kernelPackages.kernel
+        config.hardware.nvidia.package
+        config.hardware.nvidia.package.open
+      ];
 
       # Swapfile on the @swap subvolume (nodatacow); zswap is configured in
       # common.nix. No hibernation on this host on purpose: no
