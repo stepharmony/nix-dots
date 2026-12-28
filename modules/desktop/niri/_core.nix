@@ -23,7 +23,10 @@ in
   # only "Request ended (non-user cancelled)". This file replaces niri's own
   # niri-portals.conf wholesale, so its other entries are restated.
   xdg.portal.config.niri = {
-    default = [ "gnome" "gtk" ];
+    default = [
+      "gnome"
+      "gtk"
+    ];
     "org.freedesktop.impl.portal.Access" = "gtk";
     "org.freedesktop.impl.portal.Notification" = "gtk";
     "org.freedesktop.impl.portal.Secret" = "gnome-keyring";

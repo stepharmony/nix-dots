@@ -19,7 +19,9 @@ callPackage ./linux.nix {
   inherit commandLineArgs useFHSEnv;
   desktopName = "Discord Phoenix";
   launcher = "Discord";
-  wrapperArgs = lib.concatMapStringsSep " " (arg: "--add-flag ${lib.escapeShellArg arg}") commandLineArgs;
+  wrapperArgs = lib.concatMapStringsSep " " (
+    arg: "--add-flag ${lib.escapeShellArg arg}"
+  ) commandLineArgs;
   common = {
     inherit pname;
     inherit (source) version;
