@@ -27,6 +27,31 @@
           exec sudo ${lib.getExe pkgs.openconnect} "''${args[@]}" "$@" vpn.tuwien.ac.at
         '';
       };
+
+      # Claude Code for uni work: one memory folder inside the Obsidian vault,
+      # so Obsidian Sync carries it to every device (default is per-machine and
+      # per-folder). Also links the study-coach skill kept in the vault, and
+      # keeps transcripts ~10 years instead of 30 days. Extra args pass
+      # through (e.g. uni --resume).
+      uni = pkgs.writeShellApplication {
+        name = "uni";
+        text = ''
+          vault="$HOME/Documents/Ouroboros"
+          if [[ ! -d $vault/Meta/Claude ]]; then
+            echo "uni: $vault/Meta/Claude not found; let Obsidian sync first" >&2
+            exit 1
+          fi
+          skill="$vault/Meta/Claude-skills/study-coach"
+          link="$HOME/.claude/skills/study-coach"
+          if [[ -d $skill && ! -e $link && ! -L $link ]]; then
+            mkdir -p "$HOME/.claude/skills"
+            ln -s "$skill" "$link"
+          fi
+          cd "$vault"
+          exec ${lib.getExe pkgs.claude-code} --settings \
+            '{"autoMemoryDirectory":"~/Documents/Ouroboros/Meta/Claude","cleanupPeriodDays":3650}' "$@"
+        '';
+      };
     in
     {
       environment.systemPackages = with pkgs; [
@@ -46,6 +71,7 @@
         anki-bin # 26.09.4 — official upstream build, ahead of the source-built `anki`
         focuswriter # 1.9.1 — fullscreen distraction-free plain-text writer
         tuvpn # TUvpn via openconnect, see above
+        uni # Claude Code with the vault's shared memory, see above
       ];
     };
 }
