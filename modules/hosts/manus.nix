@@ -76,6 +76,14 @@
         '')
       ];
 
+      # Windows 11 (ReviOS) shares this NVMe and its ESP; it lives in the
+      # partitions after disk-main-root. Never run disko destroy/format here.
+      boot.loader.limine.extraEntries = ''
+        /Windows
+          protocol: efi
+          path: boot():/EFI/Microsoft/Boot/bootmgfw.efi
+      '';
+
       # CachyOS kernel from Chaotic Nyx; nvidia.nix's
       # `config.boot.kernelPackages.nvidiaPackages.latest` then resolves to
       # Chaotic's prebuilt open module, so both substitute instead of compiling.
