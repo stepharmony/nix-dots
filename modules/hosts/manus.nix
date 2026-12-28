@@ -65,6 +65,17 @@
         url=https://api.beacondb.net/v1/geolocate
       '';
 
+      # Redragon K709PLB-RGB-M (BY Tech 372e:105b): let the seat user open
+      # its hidraw nodes so the WebHID configurator (launcher.redragonzone.com)
+      # can talk to it; hidraw is root-only by default, so Chrome lists the
+      # device but fails to open it. Must sort before 73-seat-late.rules for
+      # uaccess to apply, so not services.udev.extraRules (99-local.rules).
+      services.udev.packages = [
+        (pkgs.writeTextDir "lib/udev/rules.d/70-redragon-hid.rules" ''
+          KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="372e", TAG+="uaccess"
+        '')
+      ];
+
       # CachyOS kernel from Chaotic Nyx; nvidia.nix's
       # `config.boot.kernelPackages.nvidiaPackages.latest` then resolves to
       # Chaotic's prebuilt open module, so both substitute instead of compiling.
