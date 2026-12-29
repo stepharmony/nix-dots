@@ -23,7 +23,7 @@ flake.nix                  # inputs (nixpkgs, chaotic, disko, hjem, winpodx,
                            # flake-parts, import-tree)
                            # → mkFlake over import-tree ./modules
 TIPS.md                    # tips & tricks (store forensics, overlays workflow, maintenance)
-STM32.md                   # preliminary STM32 toolchain notes + draft embedded aspect
+STM32.md                   # preliminary STM32 toolchain notes + draft toolchain aspect
 hosts/
   manus/                   # desktop: hardware-configuration.nix (disko owns fileSystems)
   spectre/                 # laptop: same
@@ -41,6 +41,7 @@ modules/
   gaming.nix  music.nix    # steam, launchers; bitwig (pinned) + skoll (from source), both via overlays/; reaper, musescore, mpv
   study.nix                # obsidian, typst/tectonic, zoom, anki; `tuvpn` (TUvpn CLI wrapper)
   dev.nix  hdl.nix         # helix + C toolchain, claude-code; ghdl, gtkwave, vhdl_ls
+  embedded.nix             # STM32F334 headers + clangd config for helix (editor only, see STM32.md)
   winpodx.nix              # Windows apps as native windows (rootless Podman)
   hardware/nvidia.nix      # desktop GPU aspect
   hardware/intel.nix       # laptop iGPU aspect

@@ -31,6 +31,7 @@
         flake.modules.nixos.study
         flake.modules.nixos.dev
         flake.modules.nixos.hdl
+        flake.modules.nixos.embedded
         flake.modules.nixos.winpodx
         flake.modules.nixos.virtualisation
         flake.modules.nixos.bluetooth

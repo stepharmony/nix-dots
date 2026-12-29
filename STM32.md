@@ -1,9 +1,10 @@
 # STM32 — preliminary notes
 
 > **Status: preliminary.** Written before the course published its toolchain
-> instructions. Nothing here is wired into the config yet — once the course
-> names its IDE/tools, turn the draft below into `modules/embedded.nix`,
-> adjust it, and trim this file down to whatever stays useful.
+> instructions. Only the editor side is wired in (`modules/embedded.nix`: ST's
+> headers + clangd config, 2026-12-29). The toolchain and flashing draft below
+> is not: once it's needed, merge it into that module and trim this file down
+> to whatever stays useful.
 
 STM32 chips are ARM Cortex-M microcontrollers. Most dev boards (Nucleo,
 Discovery) carry an on-board **ST-Link** debugger: one USB cable powers the
@@ -39,7 +40,7 @@ separate thing: it needs the `dialout` group, which `rykard` isn't in yet
 (current groups: `networkmanager wheel xremap-rykard kvm`). Group changes
 need a re-login.
 
-## Draft aspect (not imported anywhere)
+## Draft toolchain aspect (not in `modules/embedded.nix` yet)
 
 ```nix
 # Embedded / STM32 tools (both hosts). ARM Cortex-M cross toolchain +
@@ -68,8 +69,7 @@ need a re-login.
 }
 ```
 
-Then add `flake.modules.nixos.embedded` to both `modules/hosts/*.nix`, next
-to `dev` and `hdl`. `username` is a specialArg from `modules/hosts.nix`, so
+The `embedded` aspect is already imported on both hosts. `username` is a specialArg from `modules/hosts.nix`, so
 it's available in every NixOS module.
 
 ## Smoke test once the board is in hand
@@ -95,6 +95,10 @@ The `target/*.cfg` file depends on the chip family (`stm32f0x`, `stm32f4x`,
 | **Keil µVision / IAR** | Windows-only → winpodx. USB passthrough of the ST-Link into the pod is the open question. |
 
 ## Editor side (helix)
+
+The Mikrocomputer assignments (STM32F334, LL drivers) are covered by
+`modules/embedded.nix`: clangd reads `~/.config/clangd/config.yaml`, which only
+applies under `Mikrocomputer/Assignments/`. For other STM32 projects:
 
 Helix's C support from `dev.nix` (clangd) works for STM32 projects once
 clangd knows the cross target: generate `compile_commands.json` (CMake:
