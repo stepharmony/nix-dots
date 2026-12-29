@@ -95,8 +95,10 @@
         gnumake # 4.4.1
         vscode # 1.142.0 — Microsoft's build (unfree, covered by the global
         # allowUnfree): the Marketplace and Microsoft-only extensions work
+        zed-editor # 1.31.0 — command is `zeditor`; helix mode (dotfiles/zed)
         uv # Python projects: uv installs its own Pythons (see nix-ld below)
         claude-code
+        claude-agent-acp # 0.114.0 — Claude Code in zed's agent panel (dotfiles/zed)
         xilinx-fhs
         vivado
         openfpgaloader # program the Nexys 4 DDR without launching Vivado

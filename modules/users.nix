@@ -47,6 +47,7 @@
           "helix/config.toml".source = ../dotfiles/helix/config.toml;
           "helix/languages.toml".source = ../dotfiles/helix/languages.toml;
           "helix/snippets/c.toml".source = ../dotfiles/helix/snippets/c.toml;
+          "zed/global_settings.json".source = ../dotfiles/zed/global_settings.json;
           "niri-mimeapps.list".source = ../dotfiles/xdg/tiling-mimeapps.list;
           "sway-mimeapps.list".source = ../dotfiles/xdg/tiling-mimeapps.list;
           "qtile-mimeapps.list".source = ../dotfiles/xdg/tiling-mimeapps.list;

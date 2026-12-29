@@ -70,6 +70,7 @@ let
     "dunst-colors.conf" = "~/.config/dunst/dunstrc.d/50-matugen.conf";
     "kitty-colors.conf" = "~/.config/kitty/colors.conf";
     "helix-theme.toml" = "~/.config/helix/themes/matugen.toml";
+    "zed-theme.json" = "~/.config/zed/themes/matugen.json"; # Zed reloads it live
     "zathura-colors" = "~/.config/zathura/colors";
     "swaylock-config" = "~/.config/swaylock/config";
     "qtile-colors.json" = "~/.config/qtile/colors.json";

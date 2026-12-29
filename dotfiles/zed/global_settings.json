@@ -1,0 +1,18 @@
+// zed — deployed by hjem to ~/.config/zed/global_settings.json: defaults that
+// Zed reads beneath the user's own settings.json. That one is not managed, so
+// the settings UI can write to it, and anything set there wins over this.
+{
+  "helix_mode": true,
+  // Written by matugen (dotfiles/matugen/templates/zed-theme.json).
+  "theme": "Matugen",
+  // Claude Code in the agent panel, through nixpkgs' ACP adapter (dev.nix)
+  // instead of the npm one from Zed's registry. Runs nixpkgs' claude-code
+  // with the login and config in ~/.claude.
+  "agent_servers": {
+    "Claude Code": {
+      "type": "custom",
+      "command": "claude-agent-acp",
+      "args": []
+    }
+  }
+}
