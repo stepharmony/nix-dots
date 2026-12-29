@@ -4,7 +4,12 @@
 
 {
   flake.modules.nixos.study =
-    { pkgs, lib, ... }:
+    {
+      pkgs,
+      lib,
+      username,
+      ...
+    }:
     let
       # TUvpn needs --no-external-auth for its 2FA flow, which NetworkManager
       # can't pass — hence a CLI wrapper (per TU Wien's OpenConnect KB page).
@@ -73,5 +78,15 @@
         tuvpn # TUvpn via openconnect, see above
         uni # Claude Code with the vault's shared memory, see above
       ];
+
+      # The same memory for Claude Code started in the vault without `uni`:
+      # Zed's agent panel (dev.nix) runs it through an adapter that can't take
+      # uni's --settings. Obsidian Sync skips .claude, so each host needs this.
+      # Transcript retention is per machine instead: cleanupPeriodDays in
+      # ~/.claude/settings.json (not managed, Claude Code writes to it), as
+      # any launch cleans up every project's transcripts.
+      hjem.users.${username}.files."Documents/Ouroboros/.claude/settings.json".text = builtins.toJSON {
+        autoMemoryDirectory = "~/Documents/Ouroboros/Meta/Claude";
+      };
     };
 }
