@@ -37,7 +37,7 @@ rules, and `services.udev.packages` installs them from both
 
 The **serial console** (ST-Link virtual COM port, `/dev/ttyACM*`) is a
 separate thing: it needs the `dialout` group, which `rykard` isn't in yet
-(current groups: `networkmanager wheel xremap-rykard kvm`). Group changes
+(current groups: `networkmanager wheel kvm`). Group changes
 need a re-login.
 
 ## Draft toolchain aspect (not in `modules/embedded.nix` yet)

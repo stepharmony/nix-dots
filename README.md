@@ -52,7 +52,7 @@ modules/
   hardware/intel.nix       # laptop iGPU aspect
   hardware/laptop.nix      # laptop power (spectre): auto-cpufreq + thermald,
                            # `power-mode`, `battery-cap`, `refresh-rate`
-  xremap.nix               # Colemak-DH remapping (system daemon + per-session bridge)
+  keymapper.nix            # Colemak-DH remapping (system daemon + per-session client)
   desktop.nix              # ly display manager + Oxygen cursor/icons (both hosts)
   desktop/session.nix      # tiling-session stack (niri; qtile shares the apps):
                            # waybar, rofi, quickshell, swaylock/swayidle, utils, nm-applet,
@@ -78,7 +78,7 @@ dotfiles/                  # sources deployed into $HOME by hjem, each to its
                            # (x11 boot entry) + dunst; kitty, zathura; per-session
                            # default apps (xdg/); matugen/templates (colour files
                            # generated next to those configs);
-                           # xremap system service config (deployed to /etc by xremap.nix)
+                           # keymapper/keymapper.conf (deployed to /etc by keymapper.nix)
 ```
 
 Disk layout (both hosts): GPT on each host's `hostDisk` (by-id) — 1G ESP at `/boot`, then btrfs with subvolumes
@@ -218,10 +218,9 @@ passwd rykard
 exit
 ```
 
-Why here: inside the graphical session xremap remaps to Colemak-DH, but the
-console TTYs and the ly greeter stay **QWERTY** — xremap only runs inside a
-logged-in session. Setting the password in the ISO means never having to type
-it blind on a TTY, and the QWERTY TTYs match plain muscle memory anyway.
+Why here: the installer types QWERTY, but the installed system types
+Colemak-DH everywhere, the login screen and TTYs included. **Alt+Esc** switches
+to QWERTY there.
 
 Then:
 
@@ -234,8 +233,7 @@ reboot
    the Limine entry).
 2. Log in directly as **rykard** with the password just set — no root login needed.
 3. Forgot to set it? Boot, log in as root with the step-4 password, run
-   `passwd rykard` — the console TTY is plain QWERTY (xremap only remaps
-   inside the graphical session).
+   `passwd rykard` (the TTY is Colemak-DH; Alt+Esc for QWERTY).
 4. (Optional hardening, later: lock the root password with `sudo passwd -l root`
    once you are sure `rykard` + sudo work.)
 
@@ -262,9 +260,9 @@ reboot
 - [ ] Time sync + timezone: `timedatectl` (NTP service should show chronyd; the
       timezone is managed by automatic-timezoned, see `systemctl status automatic-timezoned`)
 - [ ] Weekly TRIM timer: `systemctl status fstrim.timer`
-- [ ] xremap active with the Colemak-DH layout: `systemctl status xremap` (system daemon)
-      and `systemctl --user status xremap-bridge` (session bridge; TTYs and ly stay
-      QWERTY by design)
+- [ ] keymapper active with the Colemak-DH layout: `systemctl status keymapperd` (system daemon)
+      and `systemctl --user status keymapper` (session client);
+      the login screen and TTYs have it too (`keymapper-login`)
 - [ ] ly greeter defaults to Niri —
       niri config lives at `~/.config/niri/config.kdl` (hjem-managed store
       symlink; source in `dotfiles/niri/`). The Niri session spawns waybar,

@@ -3,7 +3,7 @@
 // Local changes are marked "nix-dots:". Deployed by hjem to
 // ~/.config/niri/config.kdl; niri live-reloads and validates on save.
 //
-// nix-dots: xremap remaps below the compositor, so binds see *Colemak-DH*
+// nix-dots: keymapper remaps below the compositor, so binds see *Colemak-DH*
 // letters. Mnemonic letter binds (T = terminal, Q = close, …) are kept;
 // the positional vim-style H/J/K/L and U/I variants are removed — the
 // arrow and Page_Up/Page_Down variants below do the same things.
@@ -449,7 +449,7 @@ binds {
     // nix-dots: the focused window follows you across workspaces (modules/desktop/session/_sticky.nix).
     Mod+P hotkey-overlay-title="Toggle Sticky Window" { spawn "niri-sticky" "toggle"; }
     // nix-dots: bound here because gsr-ui's own hotkeys need a setuid
-    // gsr-global-hotkeys, whose virtual keyboard xremap would grab (keyboard lock).
+    // gsr-global-hotkeys, whose virtual keyboard keymapper would grab (keyboard lock).
     Mod+Shift+N hotkey-overlay-title="Notification history" { spawn "qs" "ipc" "-c" "notif" "call" "notifs" "toggle"; }
     Alt+Z repeat=false hotkey-overlay-title="GPU Screen Recorder" { spawn "gsr-ui-cli" "toggle-show"; }
 

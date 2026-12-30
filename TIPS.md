@@ -253,109 +253,56 @@ journalctl -u auto-cpufreq -b | grep -c busy   # should be 0
 `power-mode` and `battery-cap` write sysfs through one root helper
 (`laptop-sysfs`, fixed arguments only) with a NOPASSWD sudo rule.
 
-### xremap (Colemak-DH layout, graphical session only)
+### keymapper (Colemak-DH layout)
 
-Two units, official multi-DE architecture:
+`modules/keymapper.nix`, config in `dotfiles/keymapper/keymapper.conf`. The
+same file works on Windows; copy it there after changing it.
 
 ```bash
-systemctl status xremap               # system daemon (dedicated `xremap` user)
-systemctl --user status xremap-bridge # per-session bridge (kde/niri variant, auto-picked)
-journalctl -u xremap -f               # daemon log
-journalctl --user -u xremap-bridge -f # bridge log; "application: <class>" lines
+systemctl status keymapperd          # grabs the keyboards and remaps
+systemctl --user status keymapper    # sends it the config and the focused window
+systemctl status keymapper-login     # the same without a session (login screen, TTYs)
 ```
 
-If either fails, keys pass through unremapped (QWERTY) — nothing breaks.
-Heads-up from the first activation: adding groups to an already-running
-session requires a **full reboot**, not just re-login.
+The login screen and TTYs are Colemak-DH too; Alt+Esc gives QWERTY there as
+well. If keymapper fails, keys pass through unremapped (QWERTY).
+**Emergency exit: Shift+Esc+K** stops `keymapperd`; bring it back with
+`sudo systemctl start keymapperd`.
 
-### Colemak-DH ⇄ QWERTY toggle (Alt+Esc)
-
-`Alt+Esc` flips the whole machine between Colemak-DH and QWERTY via xremap's
-native `set_mode` (two mode-scoped keymap blocks in
-`dotfiles/xremap/colemak-dh.yml`). It executes in-process — instant, no
-daemon restart — and because the daemon is system-wide it works in every
-graphical session **and on TTYs**. Games-to-QWERTY stays app-gated
-independently: in QWERTY mode everything is QWERTY anyway.
-
-- The layout matches xkb's `us(colemak_dh)` key for key (bottom row shifted
-  left), with Caps Lock as Backspace, done in xremap so xkb stays plain
-  `us`: no niri/sway `xkb` block, and games keep real QWERTY.
-- Window-manager binds see the layout's letters, so letter binds (Mod+T
-  and the like) sit on different physical keys than on QWERTY.
-- Reset: every boot / daemon restart re-seeds Colemak-DH (mode state lives
-  only in the daemon) — a friend's session can't outlive a reboot.
-- Chord customization: change `Alt-KEY_ESC` in **both** `to-qwerty` and
-  `to-colemak-dh` blocks. The chord is swallowed at evdev level, so no DE
-  window-cycle binding can collide with it.
-- Upstream quirk (why the toggle is `set_mode`, not a script): in the
-  socket-variant daemon, the `launch` action matches but the queued command
-  is never executed. Traced with `RUST_LOG=debug` (2026-09-05) — worth
-  filing against https://github.com/xremap/xremap/issues.
-- Graphite and Semimak-JQX (with Graphite punctuation and an Alt+Shift+Esc
-  mode switch) were the layouts until 2026-12-14. The full config and the
-  adaptive-swap notes are in `dotfiles/xremap/dormant/`.
+- **Alt+Esc** switches between Colemak-DH and QWERTY. It resets to Colemak-DH
+  when keymapper restarts. Apps on the QWERTY list ignore it.
+- The layout matches xkb's `us(colemak_dh)` key for key, with Caps Lock as
+  Backspace. xkb stays plain `us`, so games keep real QWERTY.
+- Window-manager binds see the layout's letters, so letter binds (Mod+T and
+  the like) sit on different physical keys than on QWERTY.
+- xremap did this until 2026-12-30. Its configs (Colemak-DH, Graphite,
+  Semimak-JQX) and the adaptive-swap notes are in
+  `dotfiles/keymapper/dormant/xremap/`; its module is in git history (5db163f).
 
 ### Remap specific apps (games) to QWERTY
 
-Already wired in `dotfiles/xremap/colemak-dh.yml`: a `shared: games: &games`
-list and an app-gated QWERTY identity modmap (xremap uses the first matching
-definition, so it sits before the layout block). Making another app QWERTY
-is a four-step loop:
+Wayland gives keymapper no program path, so Linux apps go by window class, in
+the `[system = "Linux", class = /.../]` block. The `path` blocks above it are
+for Windows, and can also match under X11.
 
-**1. Detect** — tail the live log, focus the app you care about, read the
-`application:` line (the `window:` line above it is the title, the class is what you match on):
+1. **Find the class**: `niri msg pick-window`, or in any session:
 
-```bash
-journalctl --user -u xremap-bridge -f | grep "application:"
-# window: Momentum Mod - DX11       (the caption)
-# application: steam_app_1802710    (the class — match on this)
-```
+   ```bash
+   systemctl --user stop keymapper
+   keymapper -v --no-tray -c /etc/keymapper.conf   # focus the app; Ctrl+C
+   systemctl --user start keymapper
+   ```
 
-**2. Decide** — real-world casebook from the config's first week:
+2. **Decide**: QWERTY for game windows, not for anything you type in. Leave
+   `steam`, `faugus-launcher` and `zenity` out.
+3. **Add** it to the regex. Anchor exact names with `^...$`. To keep one Steam
+   game on Colemak-DH, add its id to the exception: `(?!(3450|1234)$)`.
+4. **Check and apply**:
 
-| class | verdict | why |
-|---|---|---|
-| `steam_app_1802710` | add (already covered) | Steam game window |
-| `steam_app_default` | add (already covered) | umu/faugus game with unset `GAMEID` — the regex catches it too |
-| `steam` | **don't** | the Steam client itself — you type in it, keep Colemak-DH |
-| `faugus-launcher` | **don't** | launcher GUI, same reasoning |
-| `zenity` | **don't blanket-add** | generic dialog toolkit; protonfixes uses it but so does half the desktop |
-| `steam_proton` | **don't** (yet) | empty-caption launch-transition shells, nothing to type |
-
-Rule of thumb: revert *game windows*, keep *anything you read or type in*.
-
-**3. Add** — exact names or `/regex/` in `dotfiles/xremap/colemak-dh.yml`:
-
-```yaml
-shared:
-  games: &games
-    - /steam_app_/
-    - /umu_/
-    - Cyberpunk2077.exe
-```
-
-(YAML anchors must live under `shared:` — xremap rejects unknown top-level
-fields.)
-
-To keep one game that the wildcard catches on Colemak-DH, add its
-class to `own_layout` in the same `shared:` block instead, as a `/^...$/`
-regex so `steam_app_3450` can't also match `steam_app_34500`. Those apps get
-Colemak-DH through the `own-layout-colemak-dh` block, which sits before the
-QWERTY one (xremap ignores `not` when a block also has `only`, so exceptions
-have to work by order).
-
-**4. Apply + verify** — `sudo systemctl restart xremap` (or let the switch
-trigger do it), refocus the app, type-test, and confirm the journal shows the
-class as expected.
-
-Optional quality-of-life: wire a reload combo so YAML tweaks don't need a
-restart at all:
-
-```yaml
-keymap:
-  - remap:
-      F9: { action: reload }
-```
+   ```bash
+   keymapper --check -c dotfiles/keymapper/keymapper.conf
+   nh os switch && systemctl --user restart keymapper
+   ```
 
 ## Tiling sessions: default apps + wallpaper theming (niri, qtile)
 

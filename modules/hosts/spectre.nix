@@ -22,7 +22,7 @@
         flake.modules.nixos.niri
         flake.modules.nixos.sway
         flake.modules.nixos.specialisations
-        flake.modules.nixos.xremap
+        flake.modules.nixos.keymapper
         flake.modules.nixos.intel
         flake.modules.nixos.laptop
         flake.modules.nixos.gaming

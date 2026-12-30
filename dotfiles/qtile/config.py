@@ -16,8 +16,8 @@
 #   nm-applet, blueman-applet, polkit agent, calendar reminders, xss-lock +
 #   i3lock, gammastep (blue-light filter; location from the timezone, like
 #   sunsetr in niri)
-# - arrow keys, not h/j/k/l, as in niri — xremap remaps below the WM, so
-#   keys arrive as *Graphite* letters and positional binds land oddly.
+# - arrow keys, not h/j/k/l, as in niri — keymapper remaps below the WM, so
+#   keys arrive as *Colemak-DH* letters and positional binds land oddly.
 
 import json
 import os

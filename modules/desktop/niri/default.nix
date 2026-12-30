@@ -3,7 +3,7 @@
 # utils, sunsetr) is installed by the `session` aspect
 # (modules/desktop/session.nix) — this aspect only owns the Niri session
 # itself, the default session in ly (desktop.nix).
-# Note: xremap sits below the compositor, so Niri binds see Graphite letters.
+# Note: keymapper sits below the compositor, so Niri binds see Colemak-DH letters.
 { flake, ... }:
 
 {

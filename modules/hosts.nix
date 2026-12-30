@@ -1,7 +1,7 @@
 # Host instantiations. Each host composes dendritic aspects (flake.modules.nixos.*).
 # `flake` is passed as a specialArg so aspects can import one another — the
 # self-reference is lazy and cycle-free. `username` stays a specialArg (used by
-# base.nix, users.nix, xremap.nix); chaotic is imported per host below.
+# base.nix and users.nix); chaotic is imported per host below.
 { inputs, flake, ... }:
 let
   username = "rykard";
