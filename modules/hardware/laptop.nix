@@ -226,7 +226,7 @@
         runtimeInputs = [ pkgs.brightnessctl ];
         text = ''
           cap=30
-          saved=/run/battery-dim.saved
+          saved=/var/lib/battery-dim.saved # must survive a restart on battery
           if grep -qs 1 /sys/class/power_supply/ADP*/online; then
             if [[ -r $saved ]]; then
               brightnessctl -q --class=backlight set "$(<"$saved")%"
@@ -248,6 +248,16 @@
       services.udev.extraRules = ''
         SUBSYSTEM=="power_supply", KERNEL=="ADP*", ACTION=="change", RUN+="${batteryDim}/bin/battery-dim"
       '';
+
+      # Plugged in while off: no plug event, so restore the brightness at boot.
+      systemd.services.battery-dim-restore = {
+        wantedBy = [ "multi-user.target" ];
+        unitConfig.ConditionPathExists = "/var/lib/battery-dim.saved";
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${batteryDim}/bin/battery-dim";
+        };
+      };
 
       # auto-cpufreq instead of power-profiles-daemon (they conflict).
       services.power-profiles-daemon.enable = false;
