@@ -55,7 +55,7 @@ modules/
   xremap.nix               # Colemak-DH remapping (system daemon + per-session bridge)
   desktop.nix              # ly display manager + Oxygen cursor/icons (both hosts)
   desktop/session.nix      # tiling-session stack (niri; qtile shares the apps):
-                           # waybar, rofi, mako, swaylock/swayidle, utils, nm-applet,
+                           # waybar, rofi, quickshell, swaylock/swayidle, utils, nm-applet,
                            # sunsetr; default apps (kitty, Thunar, zathura, imv);
                            # matugen wallpaper theming (`wallpaper`, `wallpaper-pick`);
                            # GNOME Calendar + EDS/Online Accounts (Google), pavucontrol
@@ -73,7 +73,7 @@ pkgs/                      # custom package expressions used by overlays (see TI
 dotfiles/                  # sources deployed into $HOME by hjem, each to its
                            # default ~/.config location: niri/config.kdl (upstream
                            # niri default + nix-dots edits) + default wallpaper,
-                           # waybar, rofi, mako, swayidle, sunsetr; qtile/config.py
+                           # waybar, rofi, quickshell, swayidle, sunsetr; qtile/config.py
                            # (x11 boot entry) + dunst; kitty, zathura; per-session
                            # default apps (xdg/); matugen/templates (colour files
                            # generated next to those configs);
@@ -267,7 +267,7 @@ reboot
 - [ ] ly greeter defaults to Niri —
       niri config lives at `~/.config/niri/config.kdl` (hjem-managed store
       symlink; source in `dotfiles/niri/`). The Niri session spawns waybar,
-      mako, swayidle, swaybg, sunsetr, nm-applet, `refresh-rate watch` and the
+      quickshell, swayidle, swaybg, sunsetr, nm-applet, `refresh-rate watch` and the
       cliphist watcher, all reading their default `~/.config` locations —
       nothing depends on the repo path.
 - [ ] hjem deployed the session configs: `ls -l ~/.config/niri/config.kdl ~/.config/waybar`

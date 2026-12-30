@@ -66,7 +66,6 @@ let
     "sway-colors" = "~/.config/sway/colors";
     "i3status-rust-theme.toml" = "~/.config/i3status-rust/themes/matugen.toml";
     "rofi-colors.rasi" = "~/.config/rofi/colors.rasi";
-    "mako-colors" = "~/.config/mako/colors";
     "dunst-colors.conf" = "~/.config/dunst/dunstrc.d/50-matugen.conf";
     "kitty-colors.conf" = "~/.config/kitty/colors.conf";
     "helix-theme.toml" = "~/.config/helix/themes/matugen.toml";
@@ -167,7 +166,6 @@ let
         fi
         signal USR2 waybar # reload style (niri reloads colors.kdl itself)
         signal USR2 i3status-rs # restarts in place with the new theme
-        if command -v makoctl >/dev/null; then makoctl reload 2>/dev/null || true; fi
         if command -v dunstctl >/dev/null; then dunstctl reload 2>/dev/null || true; fi
         signal USR1 kitty
         signal USR1 hx # re-reads config.toml and the matugen theme

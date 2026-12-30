@@ -1,6 +1,6 @@
 # Compositor-agnostic Wayland session stack (Niri): the classic tools niri's
-# upstream default config expects — waybar, rofi, mako, swaylock/swayidle —
-# plus utils, the sunsetr blue-light filter and the tiling default apps
+# upstream default config expects — waybar, rofi, swaylock/swayidle —
+# plus Quickshell notifications, utils, the sunsetr blue-light filter and the tiling default apps
 # (_apps.nix: kitty, Thunar, zathura, imv, xarchiver; also used by qtile, as
 # the x11 boot inherits this). Everything here is only *installed*; niri's
 # config.kdl (and qtile's autostart) spawns it, so none of it runs in XFCE.
