@@ -195,7 +195,7 @@ Singleton {
 
     function pickDay(day) {
         selected = day;
-        if (day.getMonth() !== viewMonth) {
+        if (day.getMonth() !== viewMonth || day.getFullYear() !== viewYear) {
             viewYear = day.getFullYear();
             viewMonth = day.getMonth();
             fetchEvents();
