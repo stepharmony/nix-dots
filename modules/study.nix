@@ -37,12 +37,7 @@
       imports = [ flake.modules.nixos.uni ];
 
       environment.systemPackages = with pkgs; [
-        # 1.15.1 (unfree — covered by the global allowUnfree). Kept off
-        # nixpkgs' electron_43: 43.8.3 (nixpkgs 2026-10-23) crashed in its own
-        # renderer_init (web-frame.ts, "reading 'defineProperty'") and left a
-        # blank window — Wayland and X11 alike; electron_44 works. Drop the
-        # override once nixpkgs ships a fixed electron 43 (TIPS.md).
-        (obsidian.override { electron_43 = electron_44; })
+        obsidian # unfree, covered by the global allowUnfree
         typst # 0.15.1 — typesetting without texlive
         tinymist # 0.15.2 — typst LSP; helix ships built-in typst support
         # and auto-starts tinymist from PATH (hx --health typst)
