@@ -5,7 +5,7 @@
 # sunsetr's geo mode needs coordinates (without them it exits at startup).
 # They come from the system timezone, which automatic-timezoned keeps
 # current on spectre: sunsetr-geo-sync looks the zone up in tzdata's
-# zone1970.tab (the zone's main city, close enough for sunset times) and
+# zone.tab (the zone's main city, close enough for sunset times) and
 # writes ~/.config/sunsetr/geo.toml, which sunsetr hot-reloads. It runs at
 # login and whenever /etc/localtime changes, so travelling just works and
 # no location ends up in the repo.
@@ -24,9 +24,9 @@ let
       zone=$(readlink -f /etc/localtime)
       zone=''${zone#*/zoneinfo/}
 
-      # zone1970.tab: "CC<TAB>±DDMM[SS]±DDDMM[SS]<TAB>Zone/Name<TAB>..."
+      # zone.tab: "CC<TAB>±DDMM[SS]±DDDMM[SS]<TAB>Zone/Name<TAB>..."
       coords=$(awk -F'\t' -v z="$zone" '$3 == z { print $2; exit }' \
-        ${pkgs.tzdata}/share/zoneinfo/zone1970.tab)
+        ${pkgs.tzdata}/share/zoneinfo/zone.tab)
       if [[ -z $coords ]]; then
         echo "sunsetr-geo-sync: no coordinates for timezone '$zone'; leaving $out" >&2
         exit 0
@@ -50,7 +50,7 @@ let
         mv "$out.tmp" "$out"
         # qtile's gammastep (x11.nix) can't hot-reload: stop it, and its
         # gammastep-tz loop restarts it with the new coordinates.
-        pkill -x '\.?gammastep(-wrapped)?' 2>/dev/null || true
+        pkill -x '\.?gammastep(-wr[a-z]*)?' 2>/dev/null || true
       fi
     '';
   };
