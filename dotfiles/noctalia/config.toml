@@ -1,0 +1,29 @@
+# Noctalia (trial, modules/desktop/umbriel.nix). Changes made in its settings
+# window go to ~/.local/state/noctalia/settings.toml and win over this file.
+# Night light stays with sunsetr.
+
+[shell]
+polkit_agent = true
+setup_wizard_enabled = false # this file is the setup
+
+[wallpaper]
+directory = "~/Pictures/Wallpapers"
+
+[wallpaper.default]
+path = "~/.local/state/wallpaper/current"
+
+# Colours Noctalia only: app themes still come from matugen.
+[theme]
+source = "wallpaper"
+
+[theme.templates]
+enable_community_templates = false
+
+# swayidle's timeouts. It also locks before sleep by default.
+[idle.behavior.lock]
+timeout = 300
+action = "lock"
+
+[idle.behavior.screen-off]
+timeout = 600
+action = "screen_off"

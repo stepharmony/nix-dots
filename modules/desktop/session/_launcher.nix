@@ -63,6 +63,8 @@ let
             niri msg action quit --skip-confirmation
           elif [[ -n ''${SWAYSOCK:-} ]]; then
             swaymsg exit
+          elif [[ -n ''${UMBRIEL_SOCKET:-} ]]; then
+            umbriel msg session-quit skip-confirmation
           elif [[ ''${XDG_CURRENT_DESKTOP:-} == qtile ]]; then
             qtile cmd-obj -o cmd -f shutdown
           else

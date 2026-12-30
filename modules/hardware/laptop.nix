@@ -99,8 +99,8 @@
       };
 
       # refresh-rate [toggle|low|high|60|120|status|watch] — the internal
-      # panel's (eDP) refresh rate under niri (niri msg), sway (swaymsg) or X11/qtile
-      # (xrandr), using the modes reported at the current resolution (low =
+      # panel's (eDP) refresh rate under niri (niri msg), sway (swaymsg), Umbriel
+      # (wlr-randr) or X11/qtile (xrandr), using the modes reported at the current resolution (low =
       # slowest, high = fastest; 60/120 are aliases). `watch` (spawned by the
       # niri and sway configs and qtile's autostart) sets high on AC and low on
       # battery, re-applying only when the AC state changes, so a manual
@@ -113,6 +113,7 @@
           jq
           procps
           systemd
+          wlr-randr
           xrandr
         ];
         text = ''
@@ -133,6 +134,13 @@
               .[] | select(.name | startswith("eDP")) | .current_mode as $c
               | [.modes[] | select(.width == $c.width and .height == $c.height) | .refresh] as $r
               | "\(.name) \($c.width) \($c.height) \($c.refresh) \($r | min) \($r | max)"' <<<"$outputs" | head -n1)
+          elif [[ -n ''${UMBRIEL_SOCKET:-} ]]; then
+            backend=umbriel
+            outputs=$(wlr-randr --json 2>/dev/null) || exit 0
+            read -r name w h current low high < <(jq -r '
+              .[] | select(.name | startswith("eDP")) | (.modes[] | select(.current)) as $c
+              | [.modes[] | select(.width == $c.width and .height == $c.height) | .refresh * 1000 | round] as $r
+              | "\(.name) \($c.width) \($c.height) \($c.refresh * 1000 | round) \($r | min) \($r | max)"' <<<"$outputs" | head -n1)
           elif [[ -n ''${DISPLAY:-} ]]; then
             backend=x11
             # Mode lines under the eDP output at its current resolution;
@@ -163,6 +171,7 @@
             case $backend in
               niri) niri msg version >/dev/null 2>&1 ;;
               sway) swaymsg -t get_version >/dev/null 2>&1 ;;
+              umbriel) umbriel outputs >/dev/null 2>&1 ;;
               *) xrandr --query >/dev/null 2>&1 ;;
             esac
           }
@@ -172,6 +181,8 @@
               niri msg output "$name" mode "''${w}x''${h}@$(awk -v r="$1" 'BEGIN { printf "%.3f", r / 1000 }')"
             elif [[ $backend == sway ]]; then
               swaymsg -q output "$name" mode "''${w}x''${h}@$(awk -v r="$1" 'BEGIN { printf "%.3f", r / 1000 }')Hz"
+            elif [[ $backend == umbriel ]]; then
+              wlr-randr --output "$name" --mode "''${w}x''${h}@$(awk -v r="$1" 'BEGIN { printf "%.3f", r / 1000 }')Hz"
             else
               xrandr --output "$name" --mode "''${w}x''${h}" --rate "$(awk -v r="$1" 'BEGIN { printf "%.2f", r / 1000 }')"
             fi

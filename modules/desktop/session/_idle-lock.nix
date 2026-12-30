@@ -26,6 +26,9 @@
         fi
         exec swaymsg "output * power $state"
       fi
+      if [ -n "''${UMBRIEL_SOCKET:-}" ]; then
+        exec umbriel msg "dpms-$state"
+      fi
       exec niri msg action "power-$state-monitors"
     '')
   ];

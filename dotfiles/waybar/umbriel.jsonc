@@ -1,0 +1,6 @@
+// Waybar — Umbriel trial (modules/desktop/umbriel.nix): the niri bar without
+// its niri modules.
+{
+    "include": ["~/.config/waybar/config.jsonc"],
+    "modules-left": ["ext/workspaces"]
+}

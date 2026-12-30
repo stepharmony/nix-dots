@@ -62,6 +62,7 @@ modules/
                            # (installed only — niri's config.kdl spawns them)
   desktop/niri/            # niri aspect: default.nix + _core.nix
   desktop/_xwayland-satellite.nix  # satellite pin, for niri and sway
+  desktop/umbriel.nix      # Umbriel trial: two boot entries, plain and with Noctalia
   desktop/x11.nix          # xfce + qtile behind lightdm (x11 specialisation only);
                            # qtile companions: dunst, xss-lock + i3lock, greenclip,
                            # screenshot-x11, xsettingsd; niri-like input settings

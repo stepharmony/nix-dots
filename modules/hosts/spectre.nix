@@ -22,6 +22,7 @@
         flake.modules.nixos.niri
         flake.modules.nixos.sway
         flake.modules.nixos.specialisations
+        flake.modules.nixos.umbriel-trial
         flake.modules.nixos.keymapper
         flake.modules.nixos.intel
         flake.modules.nixos.laptop

@@ -1,0 +1,44 @@
+# Umbriel with the Noctalia shell (trial, modules/desktop/umbriel.nix): the
+# plain trial's config.toml (deployed as base.toml), with Noctalia in place of
+# waybar, rofi, quickshell, swaybg, swayidle, swaylock and cliphist.
+
+[include]
+files = ["~/.config/umbriel/base.toml"]
+
+[general]
+autostart = [
+  "noctalia",
+  "sunsetr",
+  # Installed on spectre only.
+  "command -v refresh-rate >/dev/null && exec refresh-rate watch",
+]
+
+[appearance.blur]
+enabled = true
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
+blur = true
+blur_ignore_alpha = 0.6
+blur_optimized = false
+
+[keybinds]
+"Mod+D" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+W" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
+"Mod+S" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+"Mod+Shift+C" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+Shift+N" = { action = "spawn noctalia msg notification-dnd-toggle", repeat = false }
+"Mod+Shift+E" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Super+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true }

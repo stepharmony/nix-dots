@@ -28,6 +28,7 @@
         flake.modules.nixos.session
         flake.modules.nixos.niri
         flake.modules.nixos.specialisations
+        flake.modules.nixos.umbriel-trial
         flake.modules.nixos.keymapper
         flake.modules.nixos.nvidia
         flake.modules.nixos.gaming

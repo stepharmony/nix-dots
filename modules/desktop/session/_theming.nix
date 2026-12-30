@@ -163,6 +163,9 @@ let
           while read -r line; do
             [[ -z $line || $line == \#* ]] || swaymsg -q "$line" || true
           done <"''${XDG_CONFIG_HOME:-$HOME/.config}/sway/colors"
+        elif [[ -n ''${UMBRIEL_SOCKET:-} ]]; then
+          signal TERM swaybg
+          umbriel msg spawn "swaybg -m fill -i '$current'" || true
         fi
         signal USR2 waybar # reload style (niri reloads colors.kdl itself)
         signal USR2 i3status-rs # restarts in place with the new theme

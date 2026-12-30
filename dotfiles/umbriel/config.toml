@@ -1,0 +1,149 @@
+# Umbriel (trial, modules/desktop/umbriel.nix): niri's shortcuts and session
+# programs. Reference: https://docs.noctalia.dev/umbriel/
+# Check edits with `umbriel config validate -c <file>`.
+# keymapper remaps below the compositor, so binds see Colemak-DH letters.
+
+[general]
+autostart = [
+  "waybar -c ~/.config/waybar/umbriel.jsonc",
+  "swaybg -m fill -i ~/.local/state/wallpaper/current",
+  "swayidle -w",
+  "polkit-agent",
+  "sunsetr",
+  "qs -c calendar",
+  "qs -c notif",
+  "wl-paste --watch cliphist store",
+  "nm-applet --indicator",
+  # Installed on spectre only.
+  "command -v blueman-applet >/dev/null && exec blueman-applet",
+  "command -v refresh-rate >/dev/null && exec refresh-rate watch",
+]
+
+[environment]
+GTK_THEME = "Matugen"
+QT_QPA_PLATFORMTHEME = "qt6ct"
+
+[output.DP-3]
+mode = "2560x1440@180"
+
+# spectre's panel, at the scale niri picks for it (the default is 1).
+[output.eDP-1]
+scale = 1.75
+
+[input.keyboard]
+options = "compose:ralt"
+repeat_delay = 250
+repeat_rate = 25
+numlock_toggle = true
+
+[input.mouse]
+accel_profile = "flat"
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+accel_profile = "flat"
+
+# As in niri: hovering focuses, but never scrolls the view more than 25%.
+[input.focus]
+follows_mouse = "sloppy"
+follows_mouse_max_scroll = 0.25
+
+[layout]
+gap = 16
+extent_presets = [0.333, 0.5, 0.667]
+
+# Replaces the built-in binds: everything is listed here.
+[keybinds]
+"Mod+Shift+Slash" = "cheatsheet-toggle"
+"Mod+T" = { action = "spawn kitty", repeat = false }
+"Mod+E" = { action = "spawn thunar", repeat = false }
+"Mod+W" = { action = "spawn wallpaper-pick", repeat = false }
+"Mod+D" = { action = "spawn rofi -show drun", repeat = false }
+"Super+Alt+L" = { action = "spawn swaylock", repeat = false }
+"Mod+Shift+C" = { action = "spawn cliphist list | rofi -dmenu -p clipboard | cliphist decode | wl-copy", repeat = false }
+"Mod+Shift+N" = { action = "spawn qs ipc -c notif call notifs toggle", repeat = false }
+"Alt+Z" = { action = "spawn gsr-ui-cli toggle-show", repeat = false }
+"Print" = { action = "spawn screenshot-region", repeat = false }
+"Mod+Shift+E" = { action = "spawn power-menu", repeat = false }
+"Ctrl+Alt+Delete" = "session-quit"
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+"Mod+Alt+R" = { action = "spawn refresh-rate toggle", repeat = false }
+"XF86MonBrightnessUp" = { action = "spawn brightnessctl --class=backlight set +10%", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn brightnessctl --class=backlight set 10%-", allow_when_locked = true }
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true }
+"XF86AudioPlay" = { action = "spawn playerctl play-pause", allow_when_locked = true }
+"XF86AudioStop" = { action = "spawn playerctl stop", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
+
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-down"
+"Mod+Up" = "window-focus-up"
+"Mod+Right" = "window-focus-right"
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+"Mod+Page_Down" = "workspace-next"
+"Mod+Ctrl+Page_Down" = "column-move-to-workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+Ctrl+Page_Up" = "column-move-to-workspace-previous"
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+"Mod+WheelRight" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+"Mod+1" = "workspace-switch --index 1"
+"Mod+Ctrl+1" = "column-move-to-workspace --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+Ctrl+2" = "column-move-to-workspace --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+Ctrl+3" = "column-move-to-workspace --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+Ctrl+4" = "column-move-to-workspace --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+Ctrl+5" = "column-move-to-workspace --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+Ctrl+6" = "column-move-to-workspace --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+Ctrl+7" = "column-move-to-workspace --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+Ctrl+8" = "column-move-to-workspace --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+Ctrl+9" = "column-move-to-workspace --index 9"
+
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+"Mod+Comma" = "window-consume-from-right"
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+C" = "column-center"
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+V" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+Shift+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+P" = { action = "window-toggle-pinned", repeat = false }
