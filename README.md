@@ -99,6 +99,8 @@ nix flake update      # bump all inputs
 
 > ⚠️ **WARNING**: disko's `destroy` mode **erases the entire target disk**.
 > Triple-check that you are targeting the machine/disk you intend to wipe, and that any data you care about is backed up first.
+>
+> **Never use `destroy` or `format` on manus**: Windows is on the same disk. Step 3 has its own instructions.
 
 ### Pre-flight checklist
 
@@ -138,16 +140,30 @@ The location during install does not matter; after first boot the repo must end 
 
 ### 3. Partition, format and mount with disko
 
-```bash
-# desktop:
-sudo nix --extra-experimental-features 'nix-command flakes' run github:nix-community/disko -- --mode destroy,format,mount --flake .#manus
+**spectre (laptop)**, wipes the whole disk:
 
-# laptop:
+```bash
 sudo nix --extra-experimental-features 'nix-command flakes' run github:nix-community/disko -- --mode destroy,format,mount --flake .#spectre
 ```
 
 What this does: reads the host's disko layout from the flake, wipes the host's `hostDisk` (by-id), creates the GPT
 layout (ESP + btrfs subvolumes), formats it, and mounts everything under `/mnt`.
+
+**manus (desktop)** shares its disk with Windows, so reuse its two Linux partitions. This erases NixOS
+**including `/home`**; Windows and the ESP (which also holds Windows' boot files) stay:
+
+```bash
+root=/dev/disk/by-partlabel/disk-main-root
+lsblk -o NAME,SIZE,FSTYPE,PARTLABEL "$(readlink -f $root)"   # must be the btrfs one, not Windows' ntfs
+sudo mkfs.btrfs -f $root
+sudo mount $root /mnt
+sudo btrfs subvolume create /mnt/@root /mnt/@home /mnt/@nix /mnt/@log /mnt/@swap
+sudo umount /mnt
+# only mounts, never formats:
+sudo nix --extra-experimental-features 'nix-command flakes' run github:nix-community/disko -- --mode mount --flake .#manus
+```
+
+If those partitions are gone (new disk), don't run disko's `destroy` until Windows is backed up.
 
 Verify afterwards:
 
@@ -310,7 +326,7 @@ works without the clone. `uni` needs the Windows drive at `/mnt/c`.
   pass `--extra-experimental-features 'nix-command flakes'`; if you type other flake commands, add
   the same flag or `export NIX_CONFIG="experimental-features = nix-command flakes"` first.
 - **disko errors about an existing filesystem** — that is expected on a disk that has data on it;
-  the `destroy,format,mount` mode is the one that wipes it. Make sure you really want that.
+  the `destroy,format,mount` mode is the one that wipes it. Make sure you really want that (never on manus).
 - **Wrong/mismatched disk by-id** — check `ls /dev/disk/by-id` on the target, then set `hostDisk` in
   `modules/hosts/<host>.nix` (both hosts pin theirs explicitly) **before** running disko.
 - **Chaotic Nyx download issues during install** — chaotic substituters are enabled by its module

@@ -4,9 +4,8 @@
 # fails loudly at disko time instead of wiping the wrong disk.
 #
 # This aspect owns every fileSystem of every host that imports it
-# (hardware-configuration.nix defines none). Deploy a fresh install with, e.g.:
-#   sudo nix run github:nix-community/disko -- --mode destroy,format,mount --flake .#manus
-# WARNING: that command DESTROYS everything on the target disk.
+# (hardware-configuration.nix defines none). Install steps: README. Never use
+# disko's destroy or format mode on manus: Windows is on the same disk.
 { flake, ... }:
 
 {
