@@ -18,7 +18,6 @@
         wl-clipboard
         jq
         coreutils
-        gnugrep
       ];
       text = ''
         mkdir -p "$HOME/Pictures/Screenshots"
@@ -51,14 +50,19 @@
               [[ -n $geometry ]] || exit 0
               grim -g "$geometry" -t ppm - | satty -f - "''${satty_common[@]}"
             else
-              # niri can't report a window's position, but it can screenshot one
-              # into the clipboard; satty reads it from there.
+              # niri can't report a window's position, and its own window
+              # screenshot always goes to the clipboard. Wait until it says the
+              # picture is there (an older image may be), then hand it to satty
+              # and empty the clipboard: only Enter in satty copies.
+              exec {events}< <(exec niri msg --json event-stream)
+              read -r -t 5 -u "$events" _ # connected
               niri msg action screenshot-window --write-to-disk false
-              for _ in $(seq 20); do
-                wl-paste -l 2>/dev/null | grep -q '^image/png$' && break
-                sleep 0.1
+              event=
+              until [[ $event == '{"ScreenshotCaptured"'* ]]; do
+                read -r -t 5 -u "$events" event || exit 0 # no focused window
               done
-              wl-paste -t image/png | satty -f - "''${satty_common[@]}"
+              exec {events}<&-
+              { wl-paste -t image/png; wl-copy --clear; } | satty -f - "''${satty_common[@]}"
             fi
             ;;
           *)
