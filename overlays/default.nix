@@ -27,6 +27,21 @@ final: prev: {
   discord-phoenix = final.callPackage ../pkgs/discord-phoenix/package.nix { };
   discord-phoenix-update = final.callPackage ../pkgs/discord-phoenix/update.nix { };
 
+  # Two keymapper fixes, neither upstream as of 5.8.3:
+  # - X11: it ignored windows without _NET_WM_NAME, so Bitwig kept the previous
+  #   window's layout. The class alone is enough.
+  # - Without root, a new keyboard can't be opened until udev has set its group,
+  #   and it never tried again. IN_ATTRIB reports that change.
+  keymapper = prev.keymapper.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace src/client/unix/FocusedWindowX11.cpp --replace-fail \
+        'window_class.empty() || window_title.empty()' \
+        'window_class.empty() && window_title.empty()'
+      substituteInPlace src/server/unix/GrabbedDevicesLinux.cpp --replace-fail \
+        'IN_CREATE | IN_DELETE' 'IN_CREATE | IN_DELETE | IN_ATTRIB'
+    '';
+  });
+
   # Obel Mono — monospaced font, not in nixpkgs; variable TTFs vendored.
   obel-mono = final.callPackage ../pkgs/obel-mono/package.nix { };
 }
