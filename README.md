@@ -1,5 +1,4 @@
 # nix-dots
-| `.#wsl` | WSL on manus's Windows | `rykard` | [NixOS-WSL](https://github.com/nix-community/NixOS-WSL), terminal only: C tools, Claude Code, `uni` |
 
 NixOS flake for two machines and a WSL system. Both machines are installed with [disko](https://github.com/nix-community/disko) onto btrfs:
 
@@ -7,6 +6,7 @@ NixOS flake for two machines and a WSL system. Both machines are installed with 
 |---|---|---|---|
 | `.#manus` | desktop | `rykard` | AMD + NVIDIA (open kernel module, latest driver), latest kernel, niri (Wayland, via ly) + x11 boot (XFCE, qtile), PipeWire, chrony, 8G swapfile + zswap, **no hibernation** |
 | `.#spectre` | laptop | `rykard` | Intel CPU + iGPU, niri (Wayland, via ly) + x11 boot (XFCE, qtile), PipeWire, chrony, 32G swapfile + zswap, **hibernation enabled**, automatic timezone (geoclue2) |
+| `.#wsl` | WSL on manus's Windows | `rykard` | [NixOS-WSL](https://github.com/nix-community/NixOS-WSL), terminal only: C tools, Claude Code, `uni` |
 
 Both disks are pinned by-id via `hostDisk` in `modules/hosts/*.nix` — manus:
 `nvme-KINGSTON_SNVS500G_50026B72828C5281`, spectre: `nvme-SKHynix_HFS001TEJ9X115N_AYCBN03291020BS3U`.
@@ -60,7 +60,8 @@ modules/
                            # matugen wallpaper theming (`wallpaper`, `wallpaper-pick`);
                            # GNOME Calendar + EDS/Online Accounts (Google), pavucontrol
                            # (installed only — niri's config.kdl spawns them)
-  desktop/niri/            # niri aspect: default.nix + _core.nix (satellite pin)
+  desktop/niri/            # niri aspect: default.nix + _core.nix
+  desktop/_xwayland-satellite.nix  # satellite pin, for niri and sway
   desktop/x11.nix          # xfce + qtile behind lightdm (x11 specialisation only);
                            # qtile companions: dunst, xss-lock + i3lock, greenclip,
                            # screenshot-x11, xsettingsd; niri-like input settings
@@ -258,7 +259,7 @@ reboot
 - [ ] btrfs subvolumes mounted: `findmnt -t btrfs`
 - [ ] zswap active: `cat /sys/module/zswap/parameters/{enabled,compressor,zpool}` → expect `Y`, `zstd`, `zsmalloc`
 - [ ] Swap active: `swapon --show` (manus: 8G, spectre: 32G)
-- [ ] Time sync + timezone: `timedatectl` (NTP service should show chronyd; on spectre the
+- [ ] Time sync + timezone: `timedatectl` (NTP service should show chronyd; the
       timezone is managed by automatic-timezoned, see `systemctl status automatic-timezoned`)
 - [ ] Weekly TRIM timer: `systemctl status fstrim.timer`
 - [ ] xremap active with the Colemak-DH layout: `systemctl status xremap` (system daemon)

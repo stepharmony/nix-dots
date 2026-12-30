@@ -211,8 +211,8 @@ nixos-rebuild build-vm --flake .#manus
 timedatectl              # NTP service should show chronyd; current timezone
 chronyc tracking         # offset, drift, which server is being used
 chronyc sources -v       # all configured servers and their reach/state
-systemctl status automatic-timezoned   # spectre only: geoclue2 timezone daemon
-journalctl -u automatic-timezoned -u geoclue   # spectre only: why geolocation failed
+systemctl status automatic-timezoned   # geoclue2 timezone daemon
+journalctl -u automatic-timezoned -u geoclue   # why geolocation failed
 ```
 
 ### Swap / zswap / hibernation
@@ -344,7 +344,7 @@ Colemak-DH through the `own-layout-colemak-dh` block, which sits before the
 QWERTY one (xremap ignores `not` when a block also has `only`, so exceptions
 have to work by order).
 
-**4. Apply + verify** — `systemctl --user restart xremap` (or let the switch
+**4. Apply + verify** — `sudo systemctl restart xremap` (or let the switch
 trigger do it), refocus the app, type-test, and confirm the journal shows the
 class as expected.
 
@@ -487,7 +487,7 @@ TUVPN_PROFILE=2_Alles_getunnelt tuvpn   # route all traffic through TU instead o
 
 xwayland-satellite 0.8.2's popup handling regressed: Steam menus (Friends,
 right-click, top bar) close within ~0.3s under Niri. Worked around by a
-**confirmed pin to satellite 0.8.1** in `modules/desktop/niri/_core.nix`
+**confirmed pin to satellite 0.8.1** in `modules/desktop/_xwayland-satellite.nix`
 (verified 2026-09-03). Games are unaffected; the Steam client works fully in
 the x11 boot (XFCE, qtile).
 
@@ -529,12 +529,12 @@ electron 43.8.3 throws in its own `renderer_init` (`web-frame.ts`,
 `Cannot read properties of undefined (reading 'defineProperty')`) before
 Obsidian's code runs. Same on Wayland and X11; electron 43.7.11 and 42.11.18
 run the same `app.asar` fine. Worked around by
-`obsidian.override { electron = electron_42; }` in `modules/study.nix`.
+`obsidian.override { electron_43 = electron_44; }` in `modules/study.nix`.
 
 Removal: after a nixpkgs bump, test the new electron without switching:
 
 ```bash
-"$(nix build --no-link --print-out-paths .#nixosConfigurations.spectre.pkgs.electron)/bin/electron" \
+"$(nix build --no-link --print-out-paths .#nixosConfigurations.spectre.pkgs.electron_43)/bin/electron" \
   "$(nix build --no-link --print-out-paths .#nixosConfigurations.spectre.pkgs.obsidian)/share/obsidian/app.asar"
 ```
 
