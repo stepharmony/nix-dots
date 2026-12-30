@@ -12,10 +12,6 @@
       url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    shojiwm = {
-      url = "github:bea4dev/ShojiWM";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Floorp's official flake (nixpkgs dropped floorp-bin, nixpkgs#594421):
     # the upstream tarball, wrapped; their CI bumps it, so Floorp updates
     # arrive with `nix flake update`. Old in-repo package: pkgs/dormant/floorp.

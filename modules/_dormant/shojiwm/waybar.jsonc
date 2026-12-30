@@ -1,4 +1,4 @@
-// Waybar — ShojiWM session bar (modules/desktop/shojiwm.nix). Workspaces and
+// Waybar — ShojiWM session bar (shojiwm.nix here). Workspaces and
 // the window list come from the standard protocols (ext-workspace,
 // wlr-foreign-toplevel), not compositor IPC. Same colours and style as the niri
 // bar: style.css + the matugen colors.css.
