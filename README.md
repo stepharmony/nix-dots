@@ -66,6 +66,7 @@ modules/
                            # screenshot-x11, xsettingsd; niri-like input settings
   specialisations.nix      # x11 boot entry next to the Wayland default
   formatter.nix            # nix fmt wrapper (perSystem)
+  checks.nix               # tests run by `nix flake check` (perSystem)
   systems.nix              # systems = [ x86_64-linux ]
 overlays/                  # packages pinned ahead of nixpkgs; wired via base.nix
 pkgs/                      # custom package expressions used by overlays (see TIPS.md)

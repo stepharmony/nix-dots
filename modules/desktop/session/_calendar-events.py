@@ -12,20 +12,21 @@ import sys
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-LOCAL = datetime.now().astimezone().tzinfo
 # connect_sync()'s "don't wait for connected" value: (guint32) -1.
 NO_WAIT = 0xFFFFFFFF
 
 
 def to_local(t):
     """ICalTime -> (aware local datetime, all-day?)."""
+    # astimezone() per date: the UTC offset differs between summer and winter.
+    if t.is_date():
+        return datetime(t.get_year(), t.get_month(), t.get_day()).astimezone(), True
+
     from gi.repository import ICalGLib
 
-    if t.is_date():
-        return datetime(t.get_year(), t.get_month(), t.get_day(), tzinfo=LOCAL), True
     zone = t.get_timezone() or ICalGLib.Timezone.get_utc_timezone()
     stamp = t.as_timet_with_zone(zone)
-    return datetime.fromtimestamp(stamp, LOCAL), False
+    return datetime.fromtimestamp(stamp).astimezone(), False
 
 
 def plain(text):
@@ -44,8 +45,8 @@ def events(first, last):
     gi.require_version("ICalGLib", "3.0")
     from gi.repository import ECal, EDataServer
 
-    start = datetime.combine(first, time.min, LOCAL)
-    end = datetime.combine(last + timedelta(days=1), time.min, LOCAL)
+    start = datetime.combine(first, time.min).astimezone()
+    end = datetime.combine(last + timedelta(days=1), time.min).astimezone()
     registry = EDataServer.SourceRegistry.new_sync(None)
     found = {}
     for source in registry.list_enabled(EDataServer.SOURCE_EXTENSION_CALENDAR):
@@ -85,7 +86,7 @@ def events(first, last):
 
 
 def zones(names):
-    now = datetime.now(LOCAL)
+    now = datetime.now().astimezone()
     local_offset = now.utcoffset()
     out = []
     for name in names:
