@@ -42,6 +42,9 @@
       ];
       # A hung service delays shutdown by 10 s, not the default 90 s.
       systemd.settings.Manager.DefaultTimeoutStopSec = "10s";
+      # Stop user services right at logout, not 10 s later: after a quick
+      # re-login goa-daemon was still tied to the old, dead keyring.
+      services.logind.settings.Login.UserStopDelaySec = 0;
       # The journal and coredumps otherwise grow until a tenth of the disk.
       services.journald.settings.Journal.SystemMaxUse = "500M";
       systemd.coredump.settings.Coredump.MaxUse = "500M";
