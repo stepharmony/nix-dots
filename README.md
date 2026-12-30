@@ -1,6 +1,7 @@
 # nix-dots
+| `.#wsl` | WSL on manus's Windows | `rykard` | [NixOS-WSL](https://github.com/nix-community/NixOS-WSL), terminal only: C tools, Claude Code, `uni` |
 
-NixOS flake for two machines, both installed with [disko](https://github.com/nix-community/disko) onto btrfs:
+NixOS flake for two machines and a WSL system. Both machines are installed with [disko](https://github.com/nix-community/disko) onto btrfs:
 
 | Flake ref | Machine | User | Hardware / key bits |
 |---|---|---|---|
@@ -19,7 +20,7 @@ composes its aspects in `modules/hosts/`. [hjem](https://hjem.feel-co.org/)
 manages `rykard`'s `$HOME`.
 
 ```
-flake.nix                  # inputs (nixpkgs, chaotic, disko, hjem, winpodx,
+flake.nix                  # inputs (nixpkgs, chaotic, disko, hjem, winpodx, nixos-wsl,
                            # flake-parts, import-tree)
                            # → mkFlake over import-tree ./modules
 TIPS.md                    # tips & tricks (store forensics, overlays workflow, maintenance)
@@ -27,19 +28,23 @@ STM32.md                   # preliminary STM32 toolchain notes + draft toolchain
 hosts/
   manus/                   # desktop: hardware-configuration.nix (disko owns fileSystems)
   spectre/                 # laptop: same
+  wsl/                     # just the platform; WSL has no hardware of its own
 modules/
   aspects.nix              # declares the flake.modules.nixos namespace + `flake` module arg
-  hosts.nix                # flake.nixosConfigurations — mkHost + both hosts
+  hosts.nix                # flake.nixosConfigurations — mkHost + all hosts
   hosts/manus.nix          # host aspect: composes aspects + host deltas (chaotic here)
   hosts/spectre.nix        # host aspect: hibernation, automatic-timezoned
-  common.nix               # shared base: bootloader, zswap, Wayland env, chrony, nh,
-                           # locales, fstrim, nix settings, user apps
+  hosts/wsl.nix            # host aspect: NixOS-WSL, terminal tools, helix config
+  base.nix                 # every host, WSL too: nix settings, overlays, locales, nh
+  common.nix               # both machines, on top of base: bootloader, zswap, Wayland env,
+                           # chrony, fstrim, user apps
   users.nix                # the rykard user + hjem $HOME management (dotfile deployment)
   disk.nix                 # shared disko layout (ESP + btrfs subvolumes), hostDisk option
   pipewire.nix             # audio, always on
   bluetooth.nix            # bluetooth (spectre only)
   gaming.nix  music.nix    # steam, launchers; bitwig (pinned) + skoll (from source), both via overlays/; reaper, musescore, mpv
   study.nix                # obsidian, typst/tectonic, zoom, anki; `tuvpn` (TUvpn CLI wrapper)
+  uni.nix                  # `uni`: Claude Code with the Obsidian vault's shared memory; finds the vault in WSL too
   dev.nix  hdl.nix         # helix, zed, vscode + C toolchain, claude-code; ghdl, gtkwave, vhdl_ls
   embedded.nix             # STM32F334 headers + clangd config for helix (editor only, see STM32.md)
   winpodx.nix              # Windows apps as native windows (rootless Podman)
@@ -62,7 +67,7 @@ modules/
   specialisations.nix      # x11 boot entry next to the Wayland default
   formatter.nix            # nix fmt wrapper (perSystem)
   systems.nix              # systems = [ x86_64-linux ]
-overlays/                  # packages pinned ahead of nixpkgs; wired via common.nix
+overlays/                  # packages pinned ahead of nixpkgs; wired via base.nix
 pkgs/                      # custom package expressions used by overlays (see TIPS.md)
 dotfiles/                  # sources deployed into $HOME by hjem, each to its
                            # default ~/.config location: niri/config.kdl (upstream
@@ -271,6 +276,33 @@ reboot
   (Wi-Fi, touchpad, sensors), run `sudo nixos-generate-config` on the laptop and merge the
   `boot.initrd.*` / `hardware.*` bits from the generated file into the placeholder — **do not** let it
   re-add `fileSystems` (disko owns those).
+
+## Installing on WSL
+
+NixOS-WSL can pack the `wsl` host into an install file, so it starts with this config and the
+`rykard` user. On a NixOS machine:
+
+```bash
+nix build .#nixosConfigurations.wsl.config.system.build.tarballBuilder
+sudo ./result/bin/nixos-wsl-tarball-builder nixos.wsl
+```
+
+Copy `nixos.wsl` to Windows, then in PowerShell (WSL 2.4.4 or newer):
+
+```powershell
+wsl --install --from-file nixos.wsl
+wsl -d NixOS
+```
+
+Inside, put the repo where `nh` expects it and rebuild as usual:
+
+```bash
+git clone https://github.com/stepharmony/nix-dots ~/nix-dots
+nh os switch
+```
+
+A copy of the repo from when the file was made is in `/etc/nixos`, so `sudo nixos-rebuild switch`
+works without the clone. `uni` needs the Windows drive at `/mnt/c`.
 
 ## Troubleshooting
 

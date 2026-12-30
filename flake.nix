@@ -1,5 +1,5 @@
 {
-  description = "NixOS configuration for manus (desktop) and spectre (laptop)";
+  description = "NixOS configuration for manus (desktop), spectre (laptop) and WSL";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
@@ -25,6 +25,11 @@
     };
     winpodx = {
       url = "github:kernalix7/winpodx";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # NixOS as a WSL distribution, for the wsl host (Windows side of manus).
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
