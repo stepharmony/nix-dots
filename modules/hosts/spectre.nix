@@ -61,8 +61,9 @@
         earlySetup = true;
       };
 
-      # Match the desktop kernel.
-      boot.kernelPackages = pkgs.linuxPackages_latest;
+      # The 2026 LTS. Not _latest: 7.4 corrupts btrfs on some NVMe SSDs
+      # (CachyOS/linux-cachyos#1263). Not 6.18: the volume was all or nothing.
+      boot.kernelPackages = pkgs.linuxPackages_7_3;
 
       # Timezone default until automatic-timezoned overrides it via geoclue2.
       time.timeZone = lib.mkDefault "Europe/Bucharest";
