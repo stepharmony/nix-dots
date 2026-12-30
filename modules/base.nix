@@ -1,11 +1,11 @@
-# What every host shares, WSL included: nix settings, locales, nh. The parts
+# What every host shares, WSL included: nix settings, locales, nh, eza. The parts
 # that need real hardware (bootloader, zswap, NetworkManager, ...) are in
 # common.nix, which imports this.
 _:
 
 {
   flake.modules.nixos.base =
-    { username, ... }:
+    { username, pkgs, ... }:
     {
       # overlays/ pins packages ahead of nixpkgs (see overlays/README.md)
       nixpkgs.overlays = [
@@ -48,5 +48,9 @@ _:
         clean.extraArgs = "--keep-since 4d --keep 3";
         flake = "/home/${username}/nix-dots"; # sets NH_OS_FLAKE variable for you
       };
+
+      # NixOS' own ll and l aliases call ls, so they use eza too.
+      environment.systemPackages = [ pkgs.eza ];
+      environment.shellAliases.ls = "eza --group-directories-first";
     };
 }

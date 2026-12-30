@@ -58,7 +58,6 @@
         fd
         jq
         tree
-        eza # `ls`, see the alias below
         micro
         btop
         wget # VS Code's WSL server install
@@ -68,9 +67,6 @@
         unzip
       ];
       documentation.dev.enable = true;
-
-      # NixOS' own ll and l aliases call ls, so they use eza too.
-      environment.shellAliases.ls = "eza --group-directories-first";
 
       # Zed and VS Code download their own Linux helper into WSL; uv does the
       # same with Pythons.

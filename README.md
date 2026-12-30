@@ -35,7 +35,7 @@ modules/
   hosts/manus.nix          # host aspect: composes aspects + host deltas (chaotic here)
   hosts/spectre.nix        # host aspect: hibernation, automatic-timezoned
   hosts/wsl.nix            # host aspect: NixOS-WSL, terminal tools, helix config
-  base.nix                 # every host, WSL too: nix settings, overlays, locales, nh
+  base.nix                 # every host, WSL too: nix settings, overlays, locales, nh, eza as ls
   common.nix               # both machines, on top of base: bootloader, zswap, Wayland env,
                            # chrony, fstrim, user apps
   users.nix                # the rykard user + hjem $HOME management (dotfile deployment)
