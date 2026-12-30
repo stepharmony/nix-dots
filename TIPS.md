@@ -51,7 +51,7 @@ nix-store --optimise
 sudo nix run nixpkgs#compsize -- /nix
 ```
 
-Auto-GC is configured via `min-free`/`max-free` in common.nix: the daemon starts
+Auto-GC is configured via `min-free`/`max-free` in base.nix: the daemon starts
 GC when free space on `/nix` drops below 10G and deletes until it exceeds 50G —
 a safety net between scheduled `nh clean` runs. `compress-force=zstd` on the
 `@nix` subvolume was considered and skipped: the heuristic already compresses
@@ -88,7 +88,7 @@ sudo /nix/var/nix/profiles/system/bin/switch-to-configuration boot
 ## Custom packages & overlays
 
 The `overlays/` and `pkgs/` directories exist for pinning a package ahead of
-nixpkgs. `modules/common.nix` applies them to every host:
+nixpkgs. `modules/base.nix` applies them to every host:
 
 ```nix
 nixpkgs.overlays = [ (import ../overlays) ];

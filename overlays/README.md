@@ -1,7 +1,7 @@
 # overlays
 
 Nixpkgs overlays, applied to **all hosts** via `nixpkgs.overlays` in
-`modules/common.nix`. `default.nix` composes them; the package expressions
+`modules/base.nix`. `default.nix` composes them; the package expressions
 they reference live in `../pkgs/`.
 
 Current contents:
