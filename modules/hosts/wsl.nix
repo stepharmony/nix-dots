@@ -35,6 +35,7 @@
       environment.systemPackages = with pkgs; [
         # Claude Code. bubblewrap + socat are what its /sandbox needs.
         claude-code
+        nodejs-slim # the ponytail plugin runs `node` in its hooks and task ledger
         claude-agent-acp # Zed on Windows, opening a folder in WSL
         bubblewrap
         socat

@@ -98,6 +98,7 @@
         zed-editor # 1.31.0 — command is `zeditor`; helix mode (dotfiles/zed)
         uv # Python projects: uv installs its own Pythons (see nix-ld below)
         claude-code
+        nodejs-slim # 24.22.3 — the ponytail plugin runs `node` in its hooks and task ledger
         claude-agent-acp # 0.114.0 — Claude Code in zed's agent panel (dotfiles/zed)
         xilinx-fhs
         vivado
