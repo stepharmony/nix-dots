@@ -176,7 +176,10 @@ let
 
       case ''${1:-} in
         init)
-          [[ -e $current ]] || ln -sfn ${defaultWallpaper} "$current"
+          if [[ ! -e $current ]]; then
+            ln -sfn ${defaultWallpaper} "$current"
+            rm -f "$state/generated" # the colours are still the old image's
+          fi
           if [[ $(cat "$state/generated" 2>/dev/null) != ${matugenConfig} ]]; then
             generate "$current"
           fi
